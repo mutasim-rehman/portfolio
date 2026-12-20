@@ -237,9 +237,10 @@ export function GitHubViewer({ url, onReady }: { url: string; onReady?: () => vo
                       ? `https://github.com/${parsed.owner}/${parsed.repo}/tree/${branch}/${entry.path}`
                       : `https://github.com/${parsed.owner}/${parsed.repo}/blob/${branch}/${entry.path}`
                   }
+                  title={entry.name}
                 >
-                  {entry.type === 'dir' ? '▸ ' : '· '}
-                  {entry.name}
+                  <span aria-hidden="true">{entry.type === 'dir' ? '▸' : '·'}</span>
+                  <span>{entry.name}</span>
                 </OsLink>
               ))}
           </aside>

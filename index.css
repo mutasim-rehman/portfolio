@@ -1280,9 +1280,10 @@ a.start-item { text-decoration: none; color: inherit; }
 .md-body pre { background: #f4f4f4; padding: 8px; overflow: auto; }
 .md-body table { border-collapse: collapse; width: 100%; margin: 8px 0; }
 .md-body th, .md-body td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
-.gh-repo-layout { display: grid; grid-template-columns: 200px 1fr; gap: 10px; }
+.gh-repo-layout { display: grid; grid-template-columns: 240px 1fr; gap: 10px; }
 .gh-tree { border: 1px solid #d0d7de; background: #f6f8fa; padding: 8px; overflow: auto; }
-.gh-tree a { display: block; font-size: 12px; margin: 3px 0; }
+.gh-tree a { display: flex; align-items: baseline; gap: 4px; font-size: 12px; margin: 3px 0; min-width: 0; }
+.gh-tree a span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gh-tree-path { font-size: 11px; margin: 6px 0; }
 .gh-meta { display: grid; gap: 4px; margin: 8px 0; }
 .gh-meta div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; font-size: 12px; }
