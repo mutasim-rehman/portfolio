@@ -4,7 +4,7 @@ import { AppIcon } from './AppIcon';
 import { OsLink } from './OsLink';
 import avatar from '../components/media/m1-removebg-preview.png';
 
-const APPS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'recycle'];
+const APPS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'games', 'recycle'];
 
 interface StartMenuProps {
   onOpen: (id: AppId) => void;
@@ -15,7 +15,7 @@ export function StartMenu({ onOpen, onClose }: StartMenuProps) {
   return (
     <div className="start-menu" role="menu">
       <div className="start-head">
-        <img className="start-avatar" src={avatar} alt="Ari" />
+        <img className="start-avatar" src={avatar} alt="Mutasim ur Rehman" />
         <img className="start-flag" src="/assets/xp/windows-flag.png" alt="" />
         <div>
           <strong>{PROFILE.name}</strong>
@@ -48,7 +48,7 @@ export function StartMenu({ onOpen, onClose }: StartMenuProps) {
             LinkedIn
           </OsLink>
           <OsLink className="start-item" href={`mailto:${PROFILE.email}`} onNavigate={onClose}>
-            Email Ari
+            Email Mutasim
           </OsLink>
           <OsLink className="start-item" href={PROFILE.fdc} onNavigate={onClose}>
             FAST Developers Club

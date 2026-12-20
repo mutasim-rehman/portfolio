@@ -1,10 +1,23 @@
-export type AppId = 'browser' | 'projects' | 'opensource' | 'research' | 'resume' | 'recycle';
+export type AppId =
+  | 'browser'
+  | 'projects'
+  | 'opensource'
+  | 'research'
+  | 'resume'
+  | 'recycle'
+  | 'games'
+  | 'minesweeper'
+  | 'solitaire'
+  | 'pinball'
+  | 'cakes';
 
 export type BistroPage = 'home' | 'about' | 'specials';
 
 export type WallpaperId = 'bliss' | 'autumn' | 'azul';
 
 export type ProjectCategory = 'flagship' | 'classic' | 'research';
+
+export type LibraryCategory = 'ai' | 'web' | 'hardware' | 'simulations';
 
 export interface WindowState {
   id: AppId;
@@ -53,6 +66,10 @@ export interface CatalogProject {
   category: ProjectCategory;
   live?: string;
   github?: string;
+  library: LibraryCategory;
+  version: string;
+  status: string;
+  docs?: string;
 }
 
 export interface ResearchPaper {

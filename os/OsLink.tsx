@@ -5,11 +5,13 @@ export function OsLink({
   href,
   children,
   className,
+  title,
   onNavigate,
 }: {
   href: string;
   children: ReactNode;
   className?: string;
+  title?: string;
   onNavigate?: () => void;
 }) {
   const { openUrl } = useOsBrowser();
@@ -17,10 +19,12 @@ export function OsLink({
     <a
       href={href}
       className={className}
+      title={title}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        openUrl(href);
+        const inBrowser = Boolean((event.currentTarget as HTMLElement).closest('.browser-chrome'));
+        openUrl(href, { newTab: !inBrowser });
         onNavigate?.();
       }}
     >

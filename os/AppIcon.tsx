@@ -7,6 +7,11 @@ const SRC: Record<AppId, string> = {
   research: '/assets/xp/notepad.png',
   resume: '/assets/xp/folder.png',
   recycle: '/assets/xp/recycle-bin.png',
+  games: '/assets/games/games.png',
+  minesweeper: '/assets/games/minesweeper.png',
+  solitaire: '/assets/games/solitaire.png',
+  pinball: '/assets/games/pinball.png',
+  cakes: '/assets/games/cakes.png',
 };
 
 export function AppIcon({ id, size = 18 }: { id: AppId; size?: number }) {

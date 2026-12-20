@@ -1,4 +1,5 @@
 import type {
+  AppId,
   CatalogProject,
   ClassicProject,
   FlagshipProject,
@@ -10,7 +11,7 @@ import type {
 
 export const PROFILE = {
   name: 'Mutasim ur Rehman',
-  shortName: 'Ari',
+  shortName: 'Mutasim',
   roleLine: 'CS student · builder · open-source contributor',
   school: 'FAST-NUCES Islamabad',
   degree: 'B.S. Computer Science, majoring in Data Science',
@@ -214,6 +215,90 @@ export const RESEARCH_PAPERS: ResearchPaper[] = [
   },
 ];
 
+const LIBRARY_META: Record<
+  string,
+  { library: CatalogProject['library']; version: string; status: string; docs?: string }
+> = {
+  'git-city': {
+    library: 'web',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/git-city',
+  },
+  jarvis: {
+    library: 'ai',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/jarvis',
+  },
+  rubiks: {
+    library: 'hardware',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/rubiks-cube-solver',
+  },
+  dayfold: {
+    library: 'web',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/project-dayfold',
+  },
+  wallet: {
+    library: 'web',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/walle-t',
+  },
+  'proposal-iq': {
+    library: 'ai',
+    version: 'No tagged release',
+    status: 'Source only',
+    docs: 'https://github.com/mutasim-rehman/proposal-iq',
+  },
+  framecraft: {
+    library: 'web',
+    version: 'No tagged release',
+    status: 'Source only',
+    docs: 'https://github.com/mutasim-rehman/framecraft-skill',
+  },
+  neo: {
+    library: 'simulations',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/Near-Earth-Objects',
+  },
+  'solar-3d': {
+    library: 'simulations',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/Solar-System',
+  },
+  'solar-2d': {
+    library: 'simulations',
+    version: 'No tagged release',
+    status: 'Public demo and source',
+    docs: 'https://github.com/mutasim-rehman/Universe',
+  },
+  flood: {
+    library: 'ai',
+    version: 'No tagged release',
+    status: 'Source only',
+    docs: 'https://github.com/mutasim-rehman/flood-prediction-project',
+  },
+  gesture: {
+    library: 'ai',
+    version: 'No tagged release',
+    status: 'Source only',
+    docs: 'https://github.com/mutasim-rehman/Gesture-Controlled-Flappy-Bird',
+  },
+  chladni: {
+    library: 'simulations',
+    version: 'No tagged release',
+    status: 'Source only',
+    docs: 'https://github.com/mutasim-rehman/Chladni-patterns',
+  },
+};
+
 export const CATALOG_PROJECTS: CatalogProject[] = [
   ...FLAGSHIP_PROJECTS.map((project) => ({
     id: project.id,
@@ -225,6 +310,7 @@ export const CATALOG_PROJECTS: CatalogProject[] = [
     category: 'flagship' as const,
     live: project.live,
     github: project.github,
+    ...LIBRARY_META[project.id],
   })),
   ...CLASSIC_PROJECTS.map((project) => ({
     id: project.id,
@@ -237,6 +323,7 @@ export const CATALOG_PROJECTS: CatalogProject[] = [
     category: 'classic' as const,
     live: project.link.startsWith('https://github.com/') ? undefined : project.link,
     github: project.github ?? (project.link.includes('github.com') ? project.link : undefined),
+    ...LIBRARY_META[project.id],
   })),
 ];
 
@@ -452,32 +539,32 @@ export const SKILLS = {
 };
 
 export const APP_META: Record<
-  'browser' | 'projects' | 'opensource' | 'research' | 'resume' | 'recycle',
+  AppId,
   { title: string; short: string; icon: string }
 > = {
   browser: {
-    title: 'Internet Explorer — Grand Bistro',
-    short: 'Internet Explorer',
+    title: 'Internet Navigator',
+    short: 'Navigator',
     icon: 'browser',
   },
   projects: {
-    title: 'Projects',
+    title: 'Software Library',
     short: 'Projects',
     icon: 'projects',
   },
   opensource: {
-    title: 'Open Source Explorer',
+    title: 'Developer Terminal',
     short: 'Open Source',
     icon: 'terminal',
   },
   research: {
-    title: 'Research Reader',
+    title: 'Research Workstation',
     short: 'Research',
     icon: 'research',
   },
   resume: {
-    title: 'Resume / Dossier',
-    short: 'Dossier',
+    title: 'Document Viewer — Resume',
+    short: 'Resume',
     icon: 'resume',
   },
   recycle: {
@@ -485,6 +572,102 @@ export const APP_META: Record<
     short: 'Recycle Bin',
     icon: 'recycle',
   },
+  games: {
+    title: 'Games',
+    short: 'Games',
+    icon: 'games',
+  },
+  minesweeper: {
+    title: 'Minesweeper',
+    short: 'Minesweeper',
+    icon: 'minesweeper',
+  },
+  solitaire: {
+    title: 'Solitaire',
+    short: 'Solitaire',
+    icon: 'solitaire',
+  },
+  pinball: {
+    title: 'Space Cadet Pinball',
+    short: 'Pinball',
+    icon: 'pinball',
+  },
+  cakes: {
+    title: 'Purble Place — Comfy Cakes',
+    short: 'Comfy Cakes',
+    icon: 'cakes',
+  },
 };
 
 export const BISTRO_HOME = 'grandbistro://mutasim-rehman/home';
+export const PORTAL_HOME = 'portal://mutasim/home';
+
+export const RESEARCH_LIBRARY = {
+  agere: {
+    paper: 'https://github.com/mutasim-rehman/project-agere/blob/main/output/pdf/RESEARCH_PAPER.pdf',
+    dataset: 'https://github.com/mutasim-rehman/project-agere/tree/main/dashboard_handoff',
+    figures: [
+      {
+        src: '/assets/research/agere-primary-effects.png',
+        caption:
+          'Repository figure: primary MAS-minus-SAS contrasts from Project Agere. Negative correct means fewer useful answers; negative wrong means fewer errors.',
+      },
+      {
+        src: '/assets/research/agere-outcome-profiles.png',
+        caption: 'Repository figure: outcome profiles from the Project Agere 16 GB study.',
+      },
+    ],
+    documents: [
+      { id: 'readme', label: 'README.md', href: 'https://github.com/mutasim-rehman/project-agere' },
+      { id: 'method', label: 'METHODOLOGY.md', href: 'https://github.com/mutasim-rehman/project-agere/blob/main/METHODOLOGY.md' },
+      { id: 'paper', label: 'RESEARCH_PAPER.pdf', href: 'https://github.com/mutasim-rehman/project-agere/blob/main/output/pdf/RESEARCH_PAPER.pdf' },
+      { id: 'data', label: 'dashboard_handoff', href: 'https://github.com/mutasim-rehman/project-agere/tree/main/dashboard_handoff' },
+    ],
+    parameters: [
+      ['Comparison', 'MAS-FP16 team vs SAS-Quant generalist'],
+      ['RAM tiers', '8 GB, 16 GB primary, 32 GB'],
+      ['Parity', 'Host-adjusted process RSS and thinking-token budget'],
+      ['Workflows', 'KYC, credit memos, mortgage origination checks'],
+      ['Metrics', 'Grounding, invented amounts, missed mismatches'],
+    ],
+    log: [
+      'README: Ubuntu 16 GB replication completed 11 November 2026, with 960 outputs and 160 unique questions.',
+      'README: Phase 3 submission dated 2 November 2026 points to the research paper PDF.',
+      'README: the research paper had not been updated after the newer 16 GB replication note.',
+    ],
+  },
+  causalfade: {
+    paper: 'https://github.com/mutasim-rehman/project-causalfade/blob/main/manuscript/manuscript.pdf',
+    dataset: 'https://github.com/mutasim-rehman/project-causalfade/tree/main/experiments/cohort_029',
+    figures: [
+      {
+        src: '/assets/research/causalfade-primary-difference.svg',
+        caption:
+          'Repository figure: Cohort 029 causal-minus-arithmetic pair fidelity, −3.516 percentage points. The approximate interval crosses zero.',
+      },
+      {
+        src: '/assets/research/causalfade-pair-fidelity.svg',
+        caption: 'Repository figure: Cohort 029 primary pair fidelity.',
+      },
+    ],
+    documents: [
+      { id: 'readme', label: 'README.md', href: 'https://github.com/mutasim-rehman/project-causalfade' },
+      { id: 'method', label: 'RESEARCH_METHODOLOGY.md', href: 'https://github.com/mutasim-rehman/project-causalfade/blob/main/docs/RESEARCH_METHODOLOGY.md' },
+      { id: 'paper', label: 'manuscript.pdf', href: 'https://github.com/mutasim-rehman/project-causalfade/blob/main/manuscript/manuscript.pdf' },
+      { id: 'data', label: 'cohort_029', href: 'https://github.com/mutasim-rehman/project-causalfade/tree/main/experiments/cohort_029' },
+    ],
+    parameters: [
+      ['Question', 'Quantization and misleading associations'],
+      ['Models named in README', 'Qwen2.5-Instruct 0.5B, 1.5B, 3B, 7B'],
+      ['Formats named in README', 'F16, Q8_0, Q4_K_M, Q2_K, Q1_0'],
+      ['Cohort 029', '4,096 scheduled model responses'],
+      ['Status date', '26 November 2026'],
+    ],
+    log: [
+      'README: Cohort 029 completed all 4,096 scheduled model responses.',
+      'README: causal target-pair fidelity 128/512 and arithmetic target-pair fidelity 146/512.',
+      'README: family-standardized difference −3.515625 percentage points, approximate 95% interval −7.77 to +0.74.',
+      'README: this is described as a deployment-specific evaluation finding, not evidence that quantization selectively damaged causal reasoning.',
+    ],
+  },
+} as const;

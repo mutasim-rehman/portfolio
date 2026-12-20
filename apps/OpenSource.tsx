@@ -48,13 +48,8 @@ export function OpenSource() {
 
   return (
     <div className="term">
-      <div className="term-toolbar">
-        <span>File</span>
-        <span>Edit</span>
-        <span>View</span>
-        <span>Help</span>
-      </div>
-      <div>ari@grand-bistro:~$ gh explore {PROFILE.githubUser}</div>
+      <div>mutasim@workstation:~$ gh explore {PROFILE.githubUser}</div>
+      <div>developer terminal · click a repository to open it in Internet Navigator</div>
       <p>
         Public open-source trail for <OsLink href={PROFILE.github}>github.com/{PROFILE.githubUser}</OsLink>.
         Live metadata loads from the GitHub API when available; otherwise this terminal keeps a

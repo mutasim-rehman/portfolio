@@ -30,7 +30,7 @@ export function GrandBistro({ page }: { page: BistroPage }) {
       <header className="diner-top">
         <div className="diner-brand">
           <div className="diner-script">Grand Bistro</div>
-          <div className="diner-brand-sub">Ari&apos;s kitchen of ideas · Islamabad</div>
+          <div className="diner-brand-sub">Mutasim&apos;s kitchen of ideas · Islamabad</div>
         </div>
         <nav className="diner-nav" aria-label="Grand Bistro">
           <OsLink href="grandbistro://mutasim-rehman/home">Home</OsLink>
@@ -67,7 +67,7 @@ export function GrandBistro({ page }: { page: BistroPage }) {
             <div>
               <h2>Welcome to Retro Diner!</h2>
               <p>
-                Pull up a stool. I am {PROFILE.name} — Ari — a computer science student at{' '}
+                Pull up a stool. I am {PROFILE.name}, a computer science student at{' '}
                 {PROFILE.school}, a builder, an open-source contributor, and Founder & President of
                 FAST Developers Club. {PROFILE.welcome}
               </p>
@@ -109,7 +109,7 @@ export function GrandBistro({ page }: { page: BistroPage }) {
             <div className="diner-angle">Open late · FAST-NUCES Islamabad</div>
             <img className="diner-about-photo" src="/assets/diner/interior.jpg" alt="Inside a classic diner" />
             <p>
-              Ari studies {PROFILE.degree} at {PROFILE.school} ({PROFILE.years}). The work lives
+              Mutasim studies {PROFILE.degree} at {PROFILE.school} ({PROFILE.years}). The work lives
               where systems, machine learning, graphics, and strange questions meet.
             </p>
             <Ribbon>MAIN COURSE</Ribbon>

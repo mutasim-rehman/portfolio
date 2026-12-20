@@ -1,80 +1,159 @@
 import { useMemo, useState } from 'react';
 import { CATALOG_PROJECTS } from '../data/content';
 import { OsLink } from '../os/OsLink';
-import type { CatalogProject, ProjectCategory } from '../types';
+import type { CatalogProject, LibraryCategory } from '../types';
 
-const FILTERS: { id: 'all' | ProjectCategory; label: string }[] = [
-  { id: 'all', label: 'All plates' },
-  { id: 'flagship', label: '2025–2026' },
-  { id: 'classic', label: 'Classics' },
+const CATEGORIES: { id: 'all' | LibraryCategory; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'ai', label: 'AI & ML' },
+  { id: 'web', label: 'Web Applications' },
+  { id: 'hardware', label: 'Hardware' },
+  { id: 'simulations', label: 'Simulations' },
 ];
 
+const CATEGORY_LABEL: Record<LibraryCategory, string> = {
+  ai: 'AI & ML',
+  web: 'Web Applications',
+  hardware: 'Hardware',
+  simulations: 'Simulations',
+};
+
 export function ProjectsApp() {
-  const [filter, setFilter] = useState<'all' | ProjectCategory>('all');
-  const [selected, setSelected] = useState<CatalogProject>(CATALOG_PROJECTS[0]);
+  const [category, setCategory] = useState<'all' | LibraryCategory>('all');
+  const [view, setView] = useState<'thumbs' | 'list'>('thumbs');
+  const [selectedId, setSelectedId] = useState(CATALOG_PROJECTS[0].id);
 
   const items = useMemo(
-    () => CATALOG_PROJECTS.filter((project) => filter === 'all' || project.category === filter),
-    [filter],
+    () => CATALOG_PROJECTS.filter((project) => category === 'all' || project.library === category),
+    [category],
   );
+  const selected = items.find((project) => project.id === selectedId) ?? items[0] ?? CATALOG_PROJECTS[0];
+
+  const countFor = (id: 'all' | LibraryCategory) =>
+    id === 'all' ? CATALOG_PROJECTS.length : CATALOG_PROJECTS.filter((project) => project.library === id).length;
 
   return (
-    <div className="projects-app">
-      <div className="projects-toolbar">
-        {FILTERS.map((item) => (
-          <button
-            key={item.id}
-            className={filter === item.id ? 'active' : ''}
-            onClick={() => setFilter(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
+    <div className="library-app">
+      <div className="library-toolbar">
+        <button className={view === 'thumbs' ? 'active' : ''} onClick={() => setView('thumbs')}>
+          Thumbnail view
+        </button>
+        <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>
+          Detailed list view
+        </button>
+        <span>{items.length} installed</span>
       </div>
-      <div className="projects-split">
-        <div className="projects-list">
-          {items.map((project) => (
+      <div className="library-body">
+        <aside className="library-side">
+          <div className="library-side-title">Categories</div>
+          {CATEGORIES.map((item) => (
             <button
-              key={project.id}
-              className={`projects-row${selected.id === project.id ? ' active' : ''}`}
-              onClick={() => setSelected(project)}
+              key={item.id}
+              className={category === item.id ? 'active' : ''}
+              onClick={() => {
+                setCategory(item.id);
+                const next = CATALOG_PROJECTS.find(
+                  (project) => item.id === 'all' || project.library === item.id,
+                );
+                if (next) setSelectedId(next.id);
+              }}
             >
-              <img src={project.image} alt="" />
-              <span>
-                <strong>{project.title}</strong>
-                <small>
-                  {project.year}
-                  {project.role ? ` · ${project.role}` : ''}
-                </small>
-              </span>
+              <span>{item.label}</span>
+              <em>{countFor(item.id)}</em>
             </button>
           ))}
+        </aside>
+        <div className="library-main">
+          {view === 'thumbs' ? (
+            <div className="library-grid">
+              {items.map((project) => (
+                <button
+                  key={project.id}
+                  className={`library-tile${selected.id === project.id ? ' active' : ''}`}
+                  onClick={() => setSelectedId(project.id)}
+                >
+                  <img src={project.image} alt="" />
+                  <strong>{project.title}</strong>
+                  <small>{project.year}</small>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="library-list">
+              {items.map((project) => (
+                <button
+                  key={project.id}
+                  className={`library-row${selected.id === project.id ? ' active' : ''}`}
+                  onClick={() => setSelectedId(project.id)}
+                >
+                  <img src={project.image} alt="" />
+                  <span>
+                    <strong>{project.title}</strong>
+                    <small>
+                      {CATEGORY_LABEL[project.library]} · {project.year} · {project.status}
+                    </small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="projects-detail">
-          <img src={selected.image} alt={selected.title} />
-          <h2>{selected.title}</h2>
-          <p>{selected.blurb}</p>
-          <div className="tags">
-            {selected.tags.map((tag) => (
-              <span className="tag" key={tag}>
-                {tag}
-              </span>
-            ))}
-          </div>
-          <div className="projects-actions">
-            {selected.live && (
-              <OsLink className="ie-btn" href={selected.live}>
-                Open live demo
-              </OsLink>
-            )}
-            {selected.github && (
-              <OsLink className="ie-btn secondary" href={selected.github}>
-                Open GitHub repo
-              </OsLink>
-            )}
-          </div>
-        </div>
+        <Details project={selected} />
       </div>
     </div>
+  );
+}
+
+function Details({ project }: { project: CatalogProject }) {
+  const launch = project.live ?? project.github;
+  return (
+    <aside className="library-details">
+      <img src={project.image} alt={project.title} />
+      <h2>{project.title}</h2>
+      <dl>
+        <div>
+          <dt>Version</dt>
+          <dd>{project.version}</dd>
+        </div>
+        <div>
+          <dt>Release year</dt>
+          <dd>{project.year}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{project.status}</dd>
+        </div>
+        <div>
+          <dt>Category</dt>
+          <dd>{CATEGORY_LABEL[project.library]}</dd>
+        </div>
+      </dl>
+      <div className="library-actions">
+        {launch && (
+          <OsLink className="ie-btn" href={launch}>
+            Launch application
+          </OsLink>
+        )}
+        {project.github && (
+          <OsLink className="ie-btn secondary" href={project.github}>
+            View source
+          </OsLink>
+        )}
+        {project.docs && (
+          <OsLink className="ie-btn secondary" href={project.docs}>
+            Documentation
+          </OsLink>
+        )}
+      </div>
+      <p>{project.blurb}</p>
+      <div className="library-stack-label">Technology stack</div>
+      <div className="tags">
+        {project.tags.map((tag) => (
+          <span className="tag" key={tag}>
+            {tag}
+          </span>
+        ))}
+      </div>
+    </aside>
   );
 }

@@ -35,7 +35,7 @@ export function LaunchPage({ url }: { url: string }) {
   return (
     <div className="launch-page">
       <div className="launch-card">
-        <div className="launch-kicker">Internet Explorer cannot display this page inline</div>
+        <div className="launch-kicker">Internet Navigator cannot display this page inline</div>
         <h2>{info.title}</h2>
         <p>{info.blurb}</p>
         <p className="launch-url">{url}</p>
@@ -53,7 +53,7 @@ export function MailPage({ url }: { url: string }) {
     <div className="launch-page">
       <div className="launch-card">
         <div className="launch-kicker">Outlook Express</div>
-        <h2>Write to Ari</h2>
+        <h2>Write to Mutasim</h2>
         <p>The PC can hand this letter to your mail program if you want to leave the desktop.</p>
         <p className="launch-url">{address}</p>
         <a className="ie-btn" href={`mailto:${address}`} data-external="true">
