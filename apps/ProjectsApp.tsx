@@ -72,7 +72,7 @@ export function ProjectsApp() {
                   className={`library-tile${selected.id === project.id ? ' active' : ''}`}
                   onClick={() => setSelectedId(project.id)}
                 >
-                  <img src={project.image} alt="" />
+                  <img src={project.image} alt={`${project.title} cover`} />
                   <strong>{project.title}</strong>
                   <small>{project.year}</small>
                 </button>
@@ -86,7 +86,7 @@ export function ProjectsApp() {
                   className={`library-row${selected.id === project.id ? ' active' : ''}`}
                   onClick={() => setSelectedId(project.id)}
                 >
-                  <img src={project.image} alt="" />
+                  <img src={project.image} alt={`${project.title} cover`} />
                   <span>
                     <strong>{project.title}</strong>
                     <small>
