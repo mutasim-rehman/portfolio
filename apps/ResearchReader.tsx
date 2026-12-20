@@ -73,6 +73,7 @@ export function ResearchReader() {
 
             {tab === 'abstract' && (
               <>
+                <img className="lab-cover" src={paper.image} alt={`${paper.title} cover`} />
                 <p>{paper.summary}</p>
                 <h3>Research question</h3>
                 <p>{paper.question}</p>
@@ -95,13 +96,26 @@ export function ResearchReader() {
                   ))}
                 </ol>
                 <p className="lab-note">
-                  Log lines are quoted from the project README. They are not a new analysis.
+                  Log lines are quoted from the project repository. They are not a new analysis.
                 </p>
               </>
             )}
 
             {tab === 'results' && (
               <>
+                <h3>Verified findings</h3>
+                {paper.id === 'causalfade' && (
+                  <p className="lab-callout">
+                    Cohort 016: 175/192 correct with historical evidence first versus 55/192 with
+                    randomized evidence first, a 62.5 percentage-point evidence-order effect.
+                    Co-authors: Ahmad Raza and Umar Asghar.
+                  </p>
+                )}
+                <ul>
+                  {library.findings.map((finding) => (
+                    <li key={finding}>{finding}</li>
+                  ))}
+                </ul>
                 {library.figures.map((figure) => (
                   <figure key={figure.src} className="lab-figure">
                     <img src={figure.src} alt={figure.caption} />
@@ -109,8 +123,8 @@ export function ResearchReader() {
                   </figure>
                 ))}
                 <p className="lab-note">
-                  These plots are files from the project repository. No additional benchmark numbers
-                  have been added.
+                  Findings above are quoted from the project repository. The plots are repository
+                  figures.
                 </p>
               </>
             )}
@@ -132,7 +146,7 @@ export function ResearchReader() {
 
         <aside className="lab-inspect">
           <div className="lab-panel-title">Inspector</div>
-          <img src={paper.image} alt="" />
+          <img src={paper.image} alt={`${paper.title} cover`} />
           <dl>
             {library.parameters.map(([label, value]) => (
               <div key={label}>

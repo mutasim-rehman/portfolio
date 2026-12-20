@@ -1,4 +1,4 @@
-import { CLASSIC_PROJECTS, FLAGSHIP_PROJECTS, PROFILE, SKILLS } from '../data/content';
+import { CATALOG_PROJECTS, FLAGSHIP_PROJECTS, PROFILE, RESEARCH_PAPERS, SKILLS } from '../data/content';
 import { OsLink } from '../os/OsLink';
 import type { BistroPage } from '../types';
 
@@ -93,7 +93,7 @@ export function GrandBistro({ page }: { page: BistroPage }) {
           <section className="diner-strip">
             {FEATURED.map((project) => (
               <article className="diner-card" key={project.id}>
-                <img src={project.image} alt="" />
+                <img src={project.image} alt={`${project.title} cover`} />
                 <h3>{project.title}</h3>
                 <OsLink href={project.live ?? project.github}>Taste this plate</OsLink>
               </article>
@@ -146,32 +146,45 @@ export function GrandBistro({ page }: { page: BistroPage }) {
               </div>
 
               <Ribbon>FLAGSHIP PLATES</Ribbon>
-              {FLAGSHIP_PROJECTS.map((project) => (
+              {CATALOG_PROJECTS.filter((project) => project.category === 'flagship').map((project) => (
                 <article className="diner-menu-item" key={project.id}>
-                  <img src={project.image} alt="" />
+                  <img src={project.image} alt={`${project.title} cover`} />
                   <div>
                     <Leader label={project.title} value={project.year} />
                     <p>{project.blurb}</p>
                     <div className="diner-item-links">
                       {project.live && <OsLink href={project.live}>Live demo</OsLink>}
-                      <OsLink href={project.github}>GitHub recipe</OsLink>
+                      {project.github && <OsLink href={project.github}>GitHub recipe</OsLink>}
                     </div>
                   </div>
                 </article>
               ))}
 
               <Ribbon>CLASSICS FROM THE ARCHIVE</Ribbon>
-              {CLASSIC_PROJECTS.map((project) => (
+              {CATALOG_PROJECTS.filter((project) => project.category === 'classic').map((project) => (
                 <article className="diner-menu-item" key={project.id}>
-                  <img src={project.image} alt="" />
+                  <img src={project.image} alt={`${project.title} cover`} />
                   <div>
                     <Leader label={project.title} value={project.year} />
-                    <p>{project.description}</p>
+                    <p>{project.blurb}</p>
                     <div className="diner-item-links">
-                      {project.link && !project.link.includes('github.com') && (
-                        <OsLink href={project.link}>Live demo</OsLink>
-                      )}
+                      {project.live && <OsLink href={project.live}>Live demo</OsLink>}
                       {project.github && <OsLink href={project.github}>GitHub recipe</OsLink>}
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+              <Ribbon>RESEARCH SPECIALS</Ribbon>
+              {RESEARCH_PAPERS.map((paper) => (
+                <article className="diner-menu-item" key={paper.id}>
+                  <img src={paper.image} alt={`${paper.title} cover`} />
+                  <div>
+                    <Leader label={paper.title} value="Research" />
+                    <p>{paper.summary}</p>
+                    <div className="diner-item-links">
+                      {paper.live && <OsLink href={paper.live}>Live demo</OsLink>}
+                      <OsLink href={paper.github}>GitHub recipe</OsLink>
                     </div>
                   </div>
                 </article>

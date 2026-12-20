@@ -93,6 +93,17 @@ export interface TimelineItem {
   detail: string;
 }
 
+export type PullRequestStatus = 'merged' | 'open' | 'closed';
+
+export interface UpstreamPullRequest {
+  repo: string;
+  owner: string;
+  number: number;
+  title: string;
+  status: PullRequestStatus;
+  href: string;
+}
+
 export interface UpstreamRepo {
   name: string;
   owner: string;

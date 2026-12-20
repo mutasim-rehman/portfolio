@@ -31,10 +31,22 @@ interface GhEntry {
   type: 'file' | 'dir' | 'submodule' | 'symlink';
 }
 
+interface GhPull {
+  number: number;
+  title: string;
+  body: string | null;
+  state: string;
+  merged_at: string | null;
+  html_url: string;
+  user: { login: string } | null;
+  base: { ref: string };
+  head: { ref: string };
+}
+
 interface ParsedGitHub {
   owner: string;
   repo?: string;
-  kind: 'root' | 'tree' | 'blob';
+  kind: 'root' | 'tree' | 'blob' | 'pull';
   branch: string;
   path: string;
 }
@@ -44,6 +56,15 @@ function parseGitHub(url: string): ParsedGitHub | null {
     const parts = new URL(url).pathname.split('/').filter(Boolean).map(decodeURIComponent);
     if (parts.length === 0) return null;
     if (parts.length === 1) return { owner: parts[0], kind: 'root', branch: 'main', path: '' };
+    if (parts[2] === 'pull' && parts[3]) {
+      return {
+        owner: parts[0],
+        repo: parts[1],
+        kind: 'pull',
+        branch: 'main',
+        path: parts[3],
+      };
+    }
     const kind = parts[2] === 'tree' || parts[2] === 'blob' ? parts[2] : 'root';
     return {
       owner: parts[0],
@@ -105,6 +126,7 @@ export function GitHubViewer({ url, onReady }: { url: string; onReady?: () => vo
   const [entries, setEntries] = useState<GhEntry[]>([]);
   const [readme, setReadme] = useState('');
   const [fileText, setFileText] = useState('');
+  const [pull, setPull] = useState<GhPull | null>(null);
   const [status, setStatus] = useState('Contacting github.com…');
 
   useEffect(() => {
@@ -118,8 +140,24 @@ export function GitHubViewer({ url, onReady }: { url: string; onReady?: () => vo
       setEntries([]);
       setReadme('');
       setFileText('');
+      setPull(null);
       setStatus('Contacting github.com…');
       try {
+        if (parsed.repo && parsed.kind === 'pull') {
+          const repoJson = await githubJson<GhRepo>(
+            `https://api.github.com/repos/${parsed.owner}/${parsed.repo}`,
+            controller.signal,
+          );
+          setRepo(repoJson);
+          const pullJson = await githubJson<GhPull>(
+            `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/pulls/${parsed.path}`,
+            controller.signal,
+          );
+          setPull(pullJson);
+          setStatus('Done');
+          onReady?.();
+          return;
+        }
         if (parsed.repo) {
           const repoJson = await githubJson<GhRepo>(
             `https://api.github.com/repos/${parsed.owner}/${parsed.repo}`,
@@ -159,7 +197,7 @@ export function GitHubViewer({ url, onReady }: { url: string; onReady?: () => vo
         const profile = await githubJson<GhUser>(`https://api.github.com/users/${parsed.owner}`, controller.signal);
         setUser(profile);
         const list = await githubJson<GhRepo[]>(
-          `https://api.github.com/users/${parsed.owner}/repos?sort=pushed&per_page=30`,
+          `https://api.github.com/users/${parsed.owner}/repos?sort=pushed&per_page=100`,
           controller.signal,
         );
         setRepos(list);
@@ -222,7 +260,38 @@ export function GitHubViewer({ url, onReady }: { url: string; onReady?: () => vo
         </>
       )}
 
-      {parsed.repo && repo && (
+      {parsed.repo && repo && parsed.kind === 'pull' && pull && (
+        <div className="gh-pull">
+          <div className="gh-repo-head">
+            <OsLink href={`https://github.com/${parsed.owner}`}>{parsed.owner}</OsLink>
+            <span> / </span>
+            <OsLink href={`https://github.com/${parsed.owner}/${parsed.repo}`}>{repo.name}</OsLink>
+            <span> / pull / {pull.number}</span>
+          </div>
+          <h2>{pull.title}</h2>
+          <p>
+            <span className={`pr-badge ${pull.merged_at ? 'merged' : pull.state}`}>
+              {pull.merged_at ? 'Merged' : pull.state}
+            </span>{' '}
+            #{pull.number} by {pull.user?.login ?? 'unknown'} · {pull.head.ref} into {pull.base.ref}
+          </p>
+          <div className="gh-readme-body">
+            {pull.body ? (
+              <MarkdownView
+                source={pull.body}
+                owner={parsed.owner}
+                repo={parsed.repo}
+                branch={repo.default_branch}
+                basePath=""
+              />
+            ) : (
+              <p>This pull request has no description.</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {parsed.repo && repo && parsed.kind !== 'pull' && (
         <div className="gh-repo-layout">
           <aside className="gh-tree">
             <div className="gh-readme-bar">Directory</div>

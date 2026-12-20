@@ -32,17 +32,19 @@ export function PortalHome() {
         </section>
         <section>
           <h2>Installed software</h2>
-          {CATALOG_PROJECTS.slice(0, 7).map((project) => (
-            <OsLink key={project.id} href={project.live ?? project.github ?? PORTAL_HOME}>
-              {project.title}
+          {CATALOG_PROJECTS.map((project) => (
+            <OsLink className="portal-cover-link" key={project.id} href={project.live ?? project.github ?? PORTAL_HOME}>
+              <img src={project.image} alt="" />
+              <span>{project.title}</span>
             </OsLink>
           ))}
         </section>
         <section>
           <h2>Research desk</h2>
           {RESEARCH_PAPERS.map((paper) => (
-            <OsLink key={paper.id} href={paper.github}>
-              {paper.title}
+            <OsLink className="portal-cover-link" key={paper.id} href={paper.live ?? paper.github}>
+              <img src={paper.image} alt="" />
+              <span>{paper.title}</span>
             </OsLink>
           ))}
           <OsLink href={PROFILE.linkedin}>LinkedIn</OsLink>
