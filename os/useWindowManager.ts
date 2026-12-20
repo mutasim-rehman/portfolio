@@ -5,11 +5,11 @@ import type { AppId, WindowState } from '../types';
 const APP_IDS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'recycle'];
 
 const DEFAULTS: Record<AppId, Pick<WindowState, 'x' | 'y' | 'w' | 'h'>> = {
-  browser: { x: 128, y: 28, w: 980, h: 640 },
-  projects: { x: 156, y: 48, w: 860, h: 560 },
+  browser: { x: 108, y: 24, w: 1040, h: 660 },
+  projects: { x: 132, y: 36, w: 1020, h: 640 },
   opensource: { x: 180, y: 64, w: 760, h: 520 },
-  research: { x: 220, y: 72, w: 740, h: 540 },
-  resume: { x: 260, y: 56, w: 700, h: 560 },
+  research: { x: 120, y: 40, w: 1040, h: 640 },
+  resume: { x: 180, y: 32, w: 920, h: 660 },
   recycle: { x: 320, y: 120, w: 480, h: 320 },
 };
 

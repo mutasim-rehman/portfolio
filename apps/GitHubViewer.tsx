@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { OWN_REPO_FALLBACK, PROFILE } from '../data/content';
 import { OsLink } from '../os/OsLink';
+import { MarkdownView } from './MarkdownView';
 
 interface GhUser {
   login: string;
@@ -22,57 +23,51 @@ interface GhRepo {
   language: string | null;
   fork: boolean;
   default_branch: string;
+  stargazers_count?: number;
+  updated_at?: string;
 }
 
-function parseGitHub(url: string): { owner: string; repo?: string } | null {
+interface GhEntry {
+  name: string;
+  path: string;
+  type: 'file' | 'dir';
+  html_url: string;
+}
+
+interface ParsedGitHub {
+  owner: string;
+  repo?: string;
+  kind: 'root' | 'tree' | 'blob';
+  branch: string;
+  path: string;
+}
+
+function parseGitHub(url: string): ParsedGitHub | null {
   try {
-    const parts = new URL(url).pathname.split('/').filter(Boolean);
+    const parts = new URL(url).pathname.split('/').filter(Boolean).map(decodeURIComponent);
     if (parts.length === 0) return null;
-    return { owner: parts[0], repo: parts[1] };
+    if (parts.length === 1) return { owner: parts[0], kind: 'root', branch: 'main', path: '' };
+    const kind = parts[2] === 'tree' || parts[2] === 'blob' ? parts[2] : 'root';
+    return {
+      owner: parts[0],
+      repo: parts[1],
+      kind,
+      branch: kind === 'root' ? 'main' : (parts[3] ?? 'main'),
+      path: kind === 'root' ? '' : parts.slice(4).join('/'),
+    };
   } catch {
     return null;
   }
 }
 
-function renderMarkdown(source: string) {
-  const lines = source.replace(/\r\n/g, '\n').split('\n');
-  const nodes: ReactNode[] = [];
-  let list: string[] = [];
-
-  const flushList = () => {
-    if (list.length === 0) return;
-    nodes.push(
-      <ul key={`ul-${nodes.length}`}>
-        {list.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>,
-    );
-    list = [];
-  };
-
-  lines.forEach((line, index) => {
-    if (line.startsWith('- ') || line.startsWith('* ')) {
-      list.push(line.slice(2));
-      return;
-    }
-    flushList();
-    if (!line.trim()) return;
-    if (line.startsWith('# ')) nodes.push(<h2 key={index}>{line.slice(2)}</h2>);
-    else if (line.startsWith('## ')) nodes.push(<h3 key={index}>{line.slice(3)}</h3>);
-    else if (line.startsWith('### ')) nodes.push(<h4 key={index}>{line.slice(4)}</h4>);
-    else nodes.push(<p key={index}>{line.replace(/\[(.*?)\]\((.*?)\)/g, '$1')}</p>);
-  });
-  flushList();
-  return nodes;
-}
-
-export function GitHubViewer({ url }: { url: string }) {
+export function GitHubViewer({ url, onReady }: { url: string; onReady?: () => void }) {
   const parsed = parseGitHub(url);
   const [user, setUser] = useState<GhUser | null>(null);
   const [repo, setRepo] = useState<GhRepo | null>(null);
   const [repos, setRepos] = useState<GhRepo[]>([]);
+  const [entries, setEntries] = useState<GhEntry[]>([]);
   const [readme, setReadme] = useState('');
+  const [fileText, setFileText] = useState('');
   const [status, setStatus] = useState('Contacting github.com…');
 
   useEffect(() => {
@@ -90,15 +85,36 @@ export function GitHubViewer({ url }: { url: string }) {
           if (!repoRes.ok) throw new Error('repo');
           const repoJson = (await repoRes.json()) as GhRepo;
           setRepo(repoJson);
-          const readmeRes = await fetch(
-            `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/readme`,
-            {
-              signal: controller.signal,
-              headers: { Accept: 'application/vnd.github.raw' },
-            },
-          );
-          if (readmeRes.ok) setReadme(await readmeRes.text());
+          const branch = parsed.kind === 'root' ? repoJson.default_branch : parsed.branch;
+          const folder = parsed.kind === 'blob' ? parsed.path.split('/').slice(0, -1).join('/') : parsed.path;
+          const contentsUrl = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/contents/${folder}?ref=${branch}`;
+          const contentsRes = await fetch(contentsUrl, { signal: controller.signal, headers });
+          if (contentsRes.ok) {
+            const contents = (await contentsRes.json()) as GhEntry[] | GhEntry;
+            setEntries(Array.isArray(contents) ? contents : []);
+          }
+          if (parsed.kind === 'blob' && /\.(md|markdown|txt)$/i.test(parsed.path)) {
+            const fileRes = await fetch(
+              `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/contents/${parsed.path}?ref=${branch}`,
+              { signal: controller.signal, headers: { Accept: 'application/vnd.github.raw' } },
+            );
+            if (fileRes.ok) setFileText(await fileRes.text());
+          } else {
+            const readmePath = folder ? `${folder}/README.md` : 'readme';
+            const readmeRes = await fetch(
+              folder
+                ? `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/contents/${readmePath}?ref=${branch}`
+                : `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/readme`,
+              {
+                signal: controller.signal,
+                headers: { Accept: 'application/vnd.github.raw' },
+              },
+            );
+            if (readmeRes.ok) setReadme(await readmeRes.text());
+            else setReadme('');
+          }
           setStatus('Done');
+          onReady?.();
           return;
         }
 
@@ -114,6 +130,7 @@ export function GitHubViewer({ url }: { url: string }) {
         );
         if (reposRes.ok) setRepos((await reposRes.json()) as GhRepo[]);
         setStatus('Done');
+        onReady?.();
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
         setStatus('GitHub API unavailable — showing the saved catalog');
@@ -155,16 +172,22 @@ export function GitHubViewer({ url }: { url: string }) {
           });
           setReadme(fallback?.description ?? 'README unavailable while GitHub is unreachable.');
         }
+        onReady?.();
       }
     };
 
+    setReadme('');
+    setFileText('');
+    setEntries([]);
     void load();
     return () => controller.abort();
-  }, [parsed?.owner, parsed?.repo]);
+  }, [parsed?.owner, parsed?.repo, parsed?.kind, parsed?.branch, parsed?.path]);
 
   if (!parsed) {
     return <div className="gh-page">This GitHub address could not be read.</div>;
   }
+
+  const branch = repo && parsed.kind === 'root' ? repo.default_branch : parsed.branch;
 
   return (
     <div className="gh-page">
@@ -184,7 +207,9 @@ export function GitHubViewer({ url }: { url: string }) {
               <p>
                 {user.location} · {user.public_repos} public repositories
               </p>
-              {user.blog && <OsLink href={user.blog.startsWith('http') ? user.blog : `https://${user.blog}`}>{user.blog}</OsLink>}
+              {user.blog && (
+                <OsLink href={user.blog.startsWith('http') ? user.blog : `https://${user.blog}`}>{user.blog}</OsLink>
+              )}
             </div>
           </div>
           <h3>Repositories</h3>
@@ -203,27 +228,73 @@ export function GitHubViewer({ url }: { url: string }) {
       )}
 
       {parsed.repo && repo && (
-        <>
-          <div className="gh-repo-head">
-            <OsLink href={`https://github.com/${parsed.owner}`}>{parsed.owner}</OsLink>
-            <span> / </span>
-            <strong>{repo.name}</strong>
+        <div className="gh-repo-layout">
+          <aside className="gh-tree">
+            <div className="gh-readme-bar">Directory</div>
+            <OsLink href={`https://github.com/${parsed.owner}/${parsed.repo}`}>
+              {parsed.repo}/
+            </OsLink>
+            {parsed.path && <div className="gh-tree-path">{parsed.path}</div>}
+            {entries.length === 0 && <p>Directory listing unavailable.</p>}
+            {entries
+              .slice()
+              .sort((a, b) => Number(b.type === 'dir') - Number(a.type === 'dir') || a.name.localeCompare(b.name))
+              .map((entry) => (
+                <OsLink
+                  key={entry.path}
+                  href={
+                    entry.type === 'dir'
+                      ? `https://github.com/${parsed.owner}/${parsed.repo}/tree/${branch}/${entry.path}`
+                      : `https://github.com/${parsed.owner}/${parsed.repo}/blob/${branch}/${entry.path}`
+                  }
+                >
+                  {entry.type === 'dir' ? '▸ ' : '· '}
+                  {entry.name}
+                </OsLink>
+              ))}
+          </aside>
+          <div className="gh-repo-main">
+            <div className="gh-repo-head">
+              <OsLink href={`https://github.com/${parsed.owner}`}>{parsed.owner}</OsLink>
+              <span> / </span>
+              <strong>{repo.name}</strong>
+            </div>
+            <dl className="gh-meta">
+              <div>
+                <dt>Description</dt>
+                <dd>{repo.description ?? 'No description'}</dd>
+              </div>
+              <div>
+                <dt>Language</dt>
+                <dd>{repo.language ?? 'Code'}</dd>
+              </div>
+              <div>
+                <dt>Default branch</dt>
+                <dd>{repo.default_branch}</dd>
+              </div>
+              {repo.homepage && (
+                <div>
+                  <dt>Homepage</dt>
+                  <dd>
+                    <OsLink href={repo.homepage}>{repo.homepage}</OsLink>
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <div className="gh-readme">
+              <div className="gh-readme-bar">{parsed.kind === 'blob' ? parsed.path : 'README.md'}</div>
+              <div className="gh-readme-body">
+                {parsed.kind === 'blob' && fileText ? (
+                  <MarkdownView source={fileText} owner={parsed.owner} repo={parsed.repo} branch={branch} />
+                ) : readme ? (
+                  <MarkdownView source={readme} owner={parsed.owner} repo={parsed.repo} branch={branch} />
+                ) : (
+                  <p>{parsed.kind === 'blob' ? 'This file is listed in the directory tree.' : 'Loading README…'}</p>
+                )}
+              </div>
+            </div>
           </div>
-          <p>{repo.description}</p>
-          <p>
-            {repo.language ?? 'Code'}
-            {repo.homepage ? (
-              <>
-                {' · '}
-                <OsLink href={repo.homepage}>Homepage</OsLink>
-              </>
-            ) : null}
-          </p>
-          <div className="gh-readme">
-            <div className="gh-readme-bar">README.md</div>
-            <div className="gh-readme-body">{readme ? renderMarkdown(readme) : <p>Loading README…</p>}</div>
-          </div>
-        </>
+        </div>
       )}
     </div>
   );

@@ -35,7 +35,7 @@ export function LaunchPage({ url }: { url: string }) {
   return (
     <div className="launch-page">
       <div className="launch-card">
-        <div className="launch-kicker">Internet Explorer cannot display this page inline</div>
+        <div className="launch-kicker">Internet Navigator cannot display this page inline</div>
         <h2>{info.title}</h2>
         <p>{info.blurb}</p>
         <p className="launch-url">{url}</p>

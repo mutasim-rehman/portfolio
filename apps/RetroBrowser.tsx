@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PROFILE } from '../data/content';
+import { BISTRO_HOME, PORTAL_HOME, PROFILE } from '../data/content';
 import { bistroPageFromUrl, classifyUrl, titleForUrl } from '../os/browserUrl';
 import { useOsBrowser } from '../os/OsBrowser';
 import type { BrowserTab } from '../types';
 import { GitHubViewer } from './GitHubViewer';
 import { GrandBistro } from './GrandBistro';
 import { LaunchPage, MailPage } from './LaunchPage';
-
-const HOME = 'grandbistro://mutasim-rehman/home';
+import { PdfPane } from './PdfPane';
+import { PortalHome } from './PortalHome';
 
 function makeTab(url: string): BrowserTab {
   return {
@@ -21,17 +21,25 @@ function makeTab(url: string): BrowserTab {
 
 export function RetroBrowser() {
   const { request } = useOsBrowser();
-  const [tabs, setTabs] = useState<BrowserTab[]>([makeTab(HOME)]);
+  const [tabs, setTabs] = useState<BrowserTab[]>([makeTab(BISTRO_HOME)]);
   const [activeId, setActiveId] = useState(tabs[0].id);
-  const [address, setAddress] = useState(HOME);
+  const [address, setAddress] = useState(BISTRO_HOME);
   const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [frameKey, setFrameKey] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 860);
+  const [sideTab, setSideTab] = useState<'bookmarks' | 'history'>('bookmarks');
+  const [visits, setVisits] = useState<string[]>([BISTRO_HOME]);
   const tabsRef = useRef(tabs);
   tabsRef.current = tabs;
   const handledSeq = useRef(0);
 
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
   const kind = classifyUrl(active.url);
+
+  const remember = (url: string) => {
+    setVisits((prev) => [url, ...prev.filter((item) => item !== url)].slice(0, 24));
+  };
 
   const navigate = (url: string, tabId = active.id, push = true) => {
     setTabs((prev) =>
@@ -43,7 +51,9 @@ export function RetroBrowser() {
       }),
     );
     setAddress(url);
-    setLoading(classifyUrl(url) === 'iframe');
+    remember(url);
+    setLoading(true);
+    setProgress(12);
   };
 
   useEffect(() => {
@@ -63,7 +73,9 @@ export function RetroBrowser() {
     } else {
       navigate(request.url);
     }
-    setLoading(classifyUrl(request.url) === 'iframe');
+    remember(request.url);
+    setLoading(true);
+    setProgress(12);
   }, [request?.seq]);
 
   useEffect(() => {
@@ -72,9 +84,23 @@ export function RetroBrowser() {
 
   useEffect(() => {
     if (!loading) return;
-    const timer = window.setTimeout(() => setLoading(false), 8000);
-    return () => window.clearTimeout(timer);
-  }, [loading, active.url, frameKey]);
+    const tick = window.setInterval(() => {
+      setProgress((value) => (value >= 90 ? value : value + 8));
+    }, 180);
+    const done = window.setTimeout(() => {
+      setLoading(false);
+      setProgress(100);
+    }, kind === 'iframe' || kind === 'pdf' ? 8000 : 700);
+    return () => {
+      window.clearInterval(tick);
+      window.clearTimeout(done);
+    };
+  }, [loading, active.url, frameKey, kind]);
+
+  const finishLoad = () => {
+    setLoading(false);
+    setProgress(100);
+  };
 
   const goBack = () => {
     if (active.index === 0) return;
@@ -83,7 +109,8 @@ export function RetroBrowser() {
     setTabs((prev) =>
       prev.map((tab) => (tab.id === active.id ? { ...tab, index, url, title: titleForUrl(url) } : tab)),
     );
-    setLoading(classifyUrl(url) === 'iframe');
+    setLoading(true);
+    setProgress(12);
   };
 
   const goForward = () => {
@@ -93,12 +120,14 @@ export function RetroBrowser() {
     setTabs((prev) =>
       prev.map((tab) => (tab.id === active.id ? { ...tab, index, url, title: titleForUrl(url) } : tab)),
     );
-    setLoading(classifyUrl(url) === 'iframe');
+    setLoading(true);
+    setProgress(12);
   };
 
   const bookmarks = useMemo(
     () => [
-      { label: 'Grand Bistro', url: HOME },
+      { label: 'Ari Portal', url: PORTAL_HOME },
+      { label: 'Grand Bistro', url: BISTRO_HOME },
       { label: 'About', url: 'grandbistro://mutasim-rehman/about' },
       { label: 'Specials', url: 'grandbistro://mutasim-rehman/specials' },
       { label: 'GitHub', url: PROFILE.github },
@@ -122,9 +151,10 @@ export function RetroBrowser() {
         <button
           className="ie-tab-add"
           onClick={() => {
-            const tab = makeTab(HOME);
+            const tab = makeTab(PORTAL_HOME);
             setTabs((prev) => [...prev, tab]);
             setActiveId(tab.id);
+            remember(PORTAL_HOME);
           }}
         >
           +
@@ -146,16 +176,18 @@ export function RetroBrowser() {
         <button
           onClick={() => {
             setFrameKey((value) => value + 1);
-            setLoading(kind === 'iframe');
+            setLoading(true);
+            setProgress(12);
           }}
         >
           <img src="/assets/xp/refresh.png" alt="" />
           Refresh
         </button>
-        <button onClick={() => navigate(HOME)}>
+        <button onClick={() => navigate(PORTAL_HOME)}>
           <img src="/assets/xp/home.png" alt="" />
           Home
         </button>
+        <button onClick={() => setSidebarOpen((open) => !open)}>{sidebarOpen ? 'Hide panel' : 'Bookmarks'}</button>
         <input
           className="address-bar"
           value={address}
@@ -172,33 +204,53 @@ export function RetroBrowser() {
           </a>
         )}
       </div>
-      <div className={`ie-loadbar${loading ? ' on' : ''}`} />
-      <div className="bookmarks">
-        {bookmarks.map((item) => (
-          <button key={item.url} className={active.url === item.url ? 'active' : ''} onClick={() => navigate(item.url)}>
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <div className="browser-page">
-        {kind === 'bistro' && <GrandBistro page={bistroPageFromUrl(active.url)} />}
-        {kind === 'github' && <GitHubViewer url={active.url} />}
-        {kind === 'blocked' && <LaunchPage url={active.url} />}
-        {kind === 'mail' && <MailPage url={active.url} />}
-        {kind === 'iframe' && (
-          <iframe
-            key={`${active.url}-${frameKey}`}
-            className="ie-frame"
-            title={active.title}
-            src={active.url}
-            onLoad={() => setLoading(false)}
-          />
+      <div className="browser-body">
+        {sidebarOpen && (
+          <aside className="ie-side">
+            <div className="ie-side-tabs">
+              <button className={sideTab === 'bookmarks' ? 'active' : ''} onClick={() => setSideTab('bookmarks')}>
+                Bookmarks
+              </button>
+              <button className={sideTab === 'history' ? 'active' : ''} onClick={() => setSideTab('history')}>
+                History
+              </button>
+            </div>
+            <div className="ie-side-list">
+              {(sideTab === 'bookmarks' ? bookmarks.map((item) => item.url) : visits).map((url) => (
+                <button key={url} onClick={() => navigate(url)}>
+                  {titleForUrl(url)}
+                </button>
+              ))}
+            </div>
+          </aside>
         )}
-        {kind === 'iframe' && loading && (
-          <div className="ie-frame-wait">Opening {active.title}…</div>
-        )}
+        <div className="browser-page">
+          <div className="browser-stage">
+            {kind === 'portal' && <PortalHome />}
+            {kind === 'bistro' && <GrandBistro page={bistroPageFromUrl(active.url)} />}
+            {kind === 'github' && <GitHubViewer url={active.url} onReady={finishLoad} />}
+            {kind === 'pdf' && <PdfPane url={active.url} />}
+            {kind === 'blocked' && <LaunchPage url={active.url} />}
+            {kind === 'mail' && <MailPage url={active.url} />}
+            {kind === 'iframe' && (
+              <iframe
+                key={`${active.url}-${frameKey}`}
+                className="ie-frame"
+                title={active.title}
+                src={active.url}
+                onLoad={finishLoad}
+              />
+            )}
+          </div>
+          {kind === 'iframe' && loading && <div className="ie-frame-wait">Opening {active.title}…</div>}
+        </div>
       </div>
-      <div className="ie-status">{loading ? 'Opening page…' : `Done · ${active.url}`}</div>
+      <div className="ie-status">
+        <span className="ie-progress" aria-hidden="true">
+          <i style={{ width: `${loading ? progress : 100}%` }} />
+        </span>
+        <span>{loading ? `Loading ${progress}% · ${active.url}` : `Done · ${active.url}`}</span>
+      </div>
     </div>
   );
 }

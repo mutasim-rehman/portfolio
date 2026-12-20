@@ -6,6 +6,8 @@ export type WallpaperId = 'bliss' | 'autumn' | 'azul';
 
 export type ProjectCategory = 'flagship' | 'classic' | 'research';
 
+export type LibraryCategory = 'ai' | 'web' | 'hardware' | 'simulations';
+
 export interface WindowState {
   id: AppId;
   title: string;
@@ -53,6 +55,10 @@ export interface CatalogProject {
   category: ProjectCategory;
   live?: string;
   github?: string;
+  library: LibraryCategory;
+  version: string;
+  status: string;
+  docs?: string;
 }
 
 export interface ResearchPaper {
