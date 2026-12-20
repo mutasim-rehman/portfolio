@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PROFILE } from '../data/content';
 import { bistroPageFromUrl, classifyUrl, titleForUrl } from '../os/browserUrl';
 import { useOsBrowser } from '../os/OsBrowser';
@@ -26,6 +26,9 @@ export function RetroBrowser() {
   const [address, setAddress] = useState(HOME);
   const [loading, setLoading] = useState(false);
   const [frameKey, setFrameKey] = useState(0);
+  const tabsRef = useRef(tabs);
+  tabsRef.current = tabs;
+  const handledSeq = useRef(0);
 
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
   const kind = classifyUrl(active.url);
@@ -44,12 +47,19 @@ export function RetroBrowser() {
   };
 
   useEffect(() => {
-    if (!request) return;
+    if (!request || handledSeq.current === request.seq) return;
+    handledSeq.current = request.seq;
     if (request.newTab) {
-      const tab = makeTab(request.url);
-      setTabs((prev) => [...prev, tab]);
-      setActiveId(tab.id);
-      setAddress(request.url);
+      const existing = tabsRef.current.find((tab) => tab.url === request.url);
+      if (existing) {
+        setActiveId(existing.id);
+        setAddress(existing.url);
+      } else {
+        const tab = makeTab(request.url);
+        setTabs((prev) => (prev.some((item) => item.url === request.url) ? prev : [...prev, tab]));
+        setActiveId(tab.id);
+        setAddress(request.url);
+      }
     } else {
       navigate(request.url);
     }

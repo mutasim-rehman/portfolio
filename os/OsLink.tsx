@@ -5,10 +5,12 @@ export function OsLink({
   href,
   children,
   className,
+  onNavigate,
 }: {
   href: string;
   children: ReactNode;
   className?: string;
+  onNavigate?: () => void;
 }) {
   const { openUrl } = useOsBrowser();
   return (
@@ -19,6 +21,7 @@ export function OsLink({
         event.preventDefault();
         event.stopPropagation();
         openUrl(href);
+        onNavigate?.();
       }}
     >
       {children}
