@@ -140,7 +140,7 @@ export function RetroBrowser() {
       { label: 'Mutasim Portal', url: PORTAL_HOME },
       { label: 'Grand Bistro', url: BISTRO_HOME },
       { label: 'GitHub', url: PROFILE.github },
-      { label: 'YouTube sample', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' },
+      { label: 'YouTube', url: 'https://www.youtube.com/' },
       { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Main_Page' },
       { label: 'FDC', url: PROFILE.fdc },
     ],
