@@ -975,6 +975,18 @@ a.start-item { text-decoration: none; color: inherit; }
   overflow: auto;
 }
 .gh-file-image { max-width: 100%; }
+.gh-pull { padding: 12px; }
+.gh-pull h2 { margin: 8px 0; font-size: 18px; }
+.gh-page .pr-badge.merged { color: #1b7a1b; }
+.gh-page .pr-badge.open { color: #8a5a00; }
+.gh-page .pr-badge.closed { color: #8a1f1f; }
+.gh-readme-body img, .gh-readme img { max-width: 100%; height: auto; }
+.lab-callout {
+  background: #fff8dc;
+  border: 1px solid #c4b56a;
+  padding: 8px 10px;
+  font-weight: 700;
+}
 .yt-page, .search-page, .live-page { padding: 12px; min-height: 100%; display: flex; flex-direction: column; }
 .yt-bar {
   background: #cc0000;

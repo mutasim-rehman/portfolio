@@ -104,6 +104,13 @@ export function ResearchReader() {
             {tab === 'results' && (
               <>
                 <h3>Verified findings</h3>
+                {paper.id === 'causalfade' && (
+                  <p className="lab-callout">
+                    Cohort 016: 175/192 correct with historical evidence first versus 55/192 with
+                    randomized evidence first, a 62.5 percentage-point evidence-order effect.
+                    Co-authors: Ahmad Raza and Umar Asghar.
+                  </p>
+                )}
                 <ul>
                   {library.findings.map((finding) => (
                     <li key={finding}>{finding}</li>
