@@ -1,6 +1,8 @@
 import { useMemo, useState, type MouseEvent } from 'react';
 
-type Suit = '♠' | '♥' | '♦' | '♣';
+type Suit = 'spades' | 'hearts' | 'diamonds' | 'clubs';
+type Difficulty = 1 | 2 | 4;
+
 interface Card {
   id: string;
   suit: Suit;
@@ -8,14 +10,32 @@ interface Card {
   up: boolean;
 }
 
-const SUITS: Suit[] = ['♠', '♥', '♦', '♣'];
+const SUIT_MARK: Record<Suit, string> = {
+  spades: '♠',
+  hearts: '♥',
+  diamonds: '♦',
+  clubs: '♣',
+};
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUITS: Suit[] = ['spades', 'hearts', 'diamonds', 'clubs'];
 
-function freshDeck(): Card[] {
+function suitsFor(difficulty: Difficulty): Suit[] {
+  if (difficulty === 1) return ['spades'];
+  if (difficulty === 2) return ['spades', 'hearts'];
+  return SUITS;
+}
+
+function freshDeck(difficulty: Difficulty): Card[] {
+  const suits = suitsFor(difficulty);
+  const copies = 8 / suits.length;
   const deck: Card[] = [];
-  SUITS.forEach((suit) => {
-    for (let rank = 1; rank <= 13; rank += 1) deck.push({ id: `${suit}${rank}`, suit, rank, up: false });
-  });
+  for (let copy = 0; copy < copies; copy += 1) {
+    suits.forEach((suit) => {
+      for (let rank = 1; rank <= 13; rank += 1) {
+        deck.push({ id: `${suit}-${rank}-${copy}`, suit, rank, up: false });
+      }
+    });
+  }
   for (let i = deck.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -23,226 +43,301 @@ function freshDeck(): Card[] {
   return deck;
 }
 
-function deal() {
-  const deck = freshDeck();
-  const tableau: Card[][] = Array.from({ length: 7 }, () => []);
-  for (let col = 0; col < 7; col += 1) {
-    for (let n = 0; n <= col; n += 1) {
-      const card = deck.pop()!;
-      card.up = n === col;
-      tableau[col].push(card);
+function deal(difficulty: Difficulty) {
+  const deck = freshDeck(difficulty);
+  const tableau: Card[][] = Array.from({ length: 10 }, () => []);
+  for (let round = 0; round < 5; round += 1) {
+    for (let col = 0; col < 10; col += 1) {
+      tableau[col].push(deck.pop()!);
     }
   }
-  return { stock: deck, waste: [] as Card[], foundations: [[], [], [], []] as Card[][], tableau };
+  for (let col = 0; col < 4; col += 1) tableau[col].push(deck.pop()!);
+  tableau.forEach((pile) => {
+    pile[pile.length - 1].up = true;
+  });
+  return {
+    stock: deck,
+    tableau,
+    completed: 0,
+    score: 500,
+    moves: 0,
+  };
 }
 
 function red(card: Card) {
-  return card.suit === '♥' || card.suit === '♦';
+  return card.suit === 'hearts' || card.suit === 'diamonds';
 }
 
-function canStack(moving: Card, target?: Card) {
-  if (!target) return moving.rank === 13;
-  return target.up && red(moving) !== red(target) && moving.rank === target.rank - 1;
+function runFrom(pile: Card[], index: number) {
+  if (!pile[index]?.up) return [];
+  const run = [pile[index]];
+  for (let i = index + 1; i < pile.length; i += 1) {
+    const prev = pile[i - 1];
+    const card = pile[i];
+    if (!card.up || card.suit !== prev.suit || card.rank !== prev.rank - 1) return [];
+    run.push(card);
+  }
+  return run;
 }
 
-function canFound(moving: Card, pile: Card[]) {
-  if (pile.length === 0) return moving.rank === 1;
-  const top = pile[pile.length - 1];
-  return top.suit === moving.suit && moving.rank === top.rank + 1;
+function canPlace(moving: Card, target?: Card) {
+  if (!target) return true;
+  return target.up && moving.rank === target.rank - 1;
 }
 
-type Selection = { from: 'waste' } | { from: 'tableau'; col: number; index: number } | { from: 'found'; col: number };
+function takeCompleted(tableau: Card[][]) {
+  let gained = 0;
+  tableau.forEach((pile) => {
+    if (pile.length < 13) return;
+    const tail = pile.slice(-13);
+    const suited = tail.every(
+      (card, index) => card.up && card.suit === tail[0].suit && card.rank === 13 - index,
+    );
+    if (!suited) return;
+    pile.splice(-13);
+    if (pile.length && !pile[pile.length - 1].up) pile[pile.length - 1].up = true;
+    gained += 1;
+  });
+  return gained;
+}
+
+type Selection = { col: number; index: number };
 
 export function Solitaire() {
-  const [game, setGame] = useState(deal);
+  const [difficulty, setDifficulty] = useState<Difficulty>(4);
+  const [game, setGame] = useState(() => deal(4));
   const [selected, setSelected] = useState<Selection | null>(null);
-  const [drawCount, setDrawCount] = useState(3);
-  const won = game.foundations.every((pile) => pile.length === 13);
+  const [menu, setMenu] = useState<'game' | 'help' | null>(null);
+  const [help, setHelp] = useState(false);
+  const won = game.completed >= 8;
 
-  const movingCards = useMemo(() => {
+  const moving = useMemo(() => {
     if (!selected) return [];
-    if (selected.from === 'waste') return game.waste.slice(-1);
-    if (selected.from === 'found') return game.foundations[selected.col].slice(-1);
-    return game.tableau[selected.col].slice(selected.index);
+    return runFrom(game.tableau[selected.col], selected.index);
   }, [game, selected]);
 
-  const draw = () => {
+  const start = (next: Difficulty) => {
+    setDifficulty(next);
+    setGame(deal(next));
     setSelected(null);
-    setGame((prev) => {
-      if (prev.stock.length === 0) {
-        return { ...prev, stock: prev.waste.slice().reverse().map((card) => ({ ...card, up: false })), waste: [] };
-      }
-      const stock = prev.stock.slice();
-      const drawn: Card[] = [];
-      for (let i = 0; i < drawCount && stock.length; i += 1) {
-        drawn.push({ ...stock.pop()!, up: true });
-      }
-      return { ...prev, stock, waste: [...prev.waste, ...drawn] };
-    });
+    setMenu(null);
   };
 
-  const moveToFoundation = (foundIndex: number) => {
-    if (!selected || movingCards.length !== 1) return;
-    const card = movingCards[0];
-    if (!canFound(card, game.foundations[foundIndex])) return;
-    setGame((prev) => {
-      const next = structuredClone(prev) as typeof prev;
-      if (selected.from === 'waste') next.waste.pop();
-      else if (selected.from === 'found') next.foundations[selected.col].pop();
-      else {
-        next.tableau[selected.col].splice(selected.index);
-        const pile = next.tableau[selected.col];
-        if (pile.length && !pile[pile.length - 1].up) pile[pile.length - 1].up = true;
-      }
-      next.foundations[foundIndex].push(card);
-      return next;
-    });
+  const applyMove = (nextTableau: Card[][], scoreDelta: number) => {
+    const gained = takeCompleted(nextTableau);
+    setGame((prev) => ({
+      ...prev,
+      tableau: nextTableau,
+      completed: prev.completed + gained,
+      score: prev.score + scoreDelta + gained * 100,
+      moves: prev.moves + 1,
+    }));
     setSelected(null);
   };
 
-  const moveToTableau = (col: number) => {
-    if (!selected || movingCards.length === 0) return;
+  const moveTo = (col: number) => {
+    if (!selected || moving.length === 0) return;
+    if (selected.col === col) {
+      setSelected(null);
+      return;
+    }
     const target = game.tableau[col][game.tableau[col].length - 1];
-    if (!canStack(movingCards[0], target)) return;
-    if (selected.from === 'tableau' && selected.col === col) return;
-    setGame((prev) => {
-      const next = structuredClone(prev) as typeof prev;
-      if (selected.from === 'waste') next.waste.pop();
-      else if (selected.from === 'found') next.foundations[selected.col].pop();
-      else {
-        next.tableau[selected.col].splice(selected.index);
-        const pile = next.tableau[selected.col];
-        if (pile.length && !pile[pile.length - 1].up) pile[pile.length - 1].up = true;
-      }
-      next.tableau[col].push(...movingCards);
-      return next;
-    });
-    setSelected(null);
+    if (!canPlace(moving[0], target)) return;
+    const tableau = game.tableau.map((pile) => pile.map((card) => ({ ...card })));
+    tableau[selected.col].splice(selected.index);
+    const source = tableau[selected.col];
+    if (source.length && !source[source.length - 1].up) source[source.length - 1].up = true;
+    tableau[col].push(...moving.map((card) => ({ ...card })));
+    applyMove(tableau, -1);
   };
 
-  const sendTopToFoundation = (card: Card, take: () => void) => {
-    const index = game.foundations.findIndex((pile) => canFound(card, pile));
-    if (index < 0) return;
-    take();
-    setGame((prev) => {
-      const next = structuredClone(prev) as typeof prev;
-      const pileIndex = next.foundations.findIndex((pile) => canFound(card, pile));
-      if (pileIndex < 0) return prev;
-      if (next.waste[next.waste.length - 1]?.id === card.id) next.waste.pop();
-      else {
-        next.tableau.forEach((pile) => {
-          if (pile[pile.length - 1]?.id === card.id) {
-            pile.pop();
-            if (pile.length && !pile[pile.length - 1].up) pile[pile.length - 1].up = true;
-          }
-        });
-      }
-      next.foundations[pileIndex].push(card);
-      return next;
-    });
+  const dealRow = () => {
+    if (game.stock.length < 10) return;
+    if (game.tableau.some((pile) => pile.length === 0)) return;
+    const tableau = game.tableau.map((pile) => pile.map((card) => ({ ...card })));
+    const stock = game.stock.map((card) => ({ ...card }));
+    for (let col = 0; col < 10; col += 1) {
+      const card = stock.pop()!;
+      card.up = true;
+      tableau[col].push(card);
+    }
+    const gained = takeCompleted(tableau);
+    setGame((prev) => ({
+      ...prev,
+      stock,
+      tableau,
+      completed: prev.completed + gained,
+      score: prev.score - 1 + gained * 100,
+      moves: prev.moves + 1,
+    }));
     setSelected(null);
   };
 
   return (
-    <div className="sol-app">
-      <div className="sol-toolbar">
-        <button onClick={() => { setGame(deal()); setSelected(null); }}>Deal</button>
-        <button className={drawCount === 1 ? 'active' : ''} onClick={() => setDrawCount(1)}>Draw 1</button>
-        <button className={drawCount === 3 ? 'active' : ''} onClick={() => setDrawCount(3)}>Draw 3</button>
-        <span>{won ? 'You won!' : 'Klondike · click a card, then a pile'}</span>
+    <div className="sol-app" onClick={() => setMenu(null)}>
+      <div className="sol-menubar">
+        <div className="sol-menu-item">
+          <button
+            className={menu === 'game' ? 'open' : ''}
+            onClick={(event) => {
+              event.stopPropagation();
+              setMenu(menu === 'game' ? null : 'game');
+            }}
+          >
+            Game
+          </button>
+          {menu === 'game' && (
+            <div className="sol-dropdown" onClick={(event) => event.stopPropagation()}>
+              <button onClick={() => start(difficulty)}>New game</button>
+              <button onClick={() => start(1)}>Easy · 1 suit</button>
+              <button onClick={() => start(2)}>Medium · 2 suits</button>
+              <button onClick={() => start(4)}>Hard · 4 suits</button>
+            </div>
+          )}
+        </div>
+        <button className="sol-deal" onClick={dealRow}>
+          Deal!
+        </button>
+        <div className="sol-menu-item">
+          <button
+            className={menu === 'help' ? 'open' : ''}
+            onClick={(event) => {
+              event.stopPropagation();
+              setMenu(menu === 'help' ? null : 'help');
+            }}
+          >
+            Help
+          </button>
+          {menu === 'help' && (
+            <div className="sol-dropdown" onClick={(event) => event.stopPropagation()}>
+              <button
+                onClick={() => {
+                  setHelp(true);
+                  setMenu(null);
+                }}
+              >
+                How to play
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       <div className="sol-felt">
-        <div className="sol-top">
-          <button className="sol-card back" onClick={draw}>{game.stock.length ? '🂠' : '↺'}</button>
-          <div className="sol-waste-fan">
-            {game.waste.slice(-Math.min(drawCount, game.waste.length)).map((card, index, fan) => (
-              <CardFace
-                key={card.id}
-                card={card}
-                selected={selected?.from === 'waste' && index === fan.length - 1}
-                onClick={() => index === fan.length - 1 && setSelected({ from: 'waste' })}
-                onDouble={() => {
-                  if (index === fan.length - 1) sendTopToFoundation(card, () => undefined);
-                }}
-              />
-            ))}
-            {game.waste.length === 0 && <CardFace />}
-          </div>
-          <div className="sol-gap" />
-          {game.foundations.map((pile, index) => (
-            <CardFace
-              key={index}
-              card={pile[pile.length - 1]}
-              placeholder="A"
-              onClick={() => (selected ? moveToFoundation(index) : pile.length && setSelected({ from: 'found', col: index }))}
-            />
-          ))}
-        </div>
         <div className="sol-tableau">
           {game.tableau.map((pile, col) => (
-            <div key={col} className="sol-col" onClick={() => selected && moveToTableau(col)}>
-              {pile.length === 0 && <div className="sol-card empty" />}
+            <div key={col} className="sol-col" onClick={() => selected && moveTo(col)}>
+              {pile.length === 0 && <div className="sol-slot" />}
               {pile.map((card, index) => (
-                <CardFace
+                <PlayingCard
                   key={card.id}
                   card={card}
-                  selected={selected?.from === 'tableau' && selected.col === col && index >= selected.index}
-                  style={{ top: index * 22 }}
+                  selected={selected?.col === col && index >= selected.index && moving.length > 0}
+                  style={{ top: index * 18 }}
                   onClick={(event) => {
                     event.stopPropagation();
                     if (!card.up) return;
-                    if (selected) moveToTableau(col);
-                    else setSelected({ from: 'tableau', col, index });
-                  }}
-                  onDouble={() => {
-                    if (index === pile.length - 1) sendTopToFoundation(card, () => undefined);
+                    if (selected) moveTo(col);
+                    else if (runFrom(pile, index).length) setSelected({ col, index });
                   }}
                 />
               ))}
             </div>
           ))}
         </div>
-        {won && <div className="sol-win">★ You won the hand ★</div>}
+        <div className="sol-bottom">
+          <div className="sol-foundations" aria-label={`${game.completed} suits completed`}>
+            {Array.from({ length: game.completed }).map((_, index) => (
+              <div key={index} className="sol-card back mini" />
+            ))}
+          </div>
+          <div className="sol-score">
+            <div>Score: {game.score}</div>
+            <div>Moves: {game.moves}</div>
+          </div>
+          <div className="sol-stock">
+            {Array.from({ length: Math.ceil(game.stock.length / 10) }).map((_, index) => (
+              <button key={index} className="sol-card back" style={{ left: index * 14 }} onClick={dealRow} aria-label="Deal next row" />
+            ))}
+          </div>
+        </div>
+        {won && <div className="sol-win">You won!</div>}
+        {help && (
+          <div className="sol-help">
+            <p>
+              Build columns downward. A same-suit run can move together. Deal adds one card to every column when no column is empty.
+              Complete eight king-to-ace suits to win.
+            </p>
+            <button onClick={() => setHelp(false)}>OK</button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function CardFace({
+function PlayingCard({
   card,
   selected,
-  placeholder,
   style,
   onClick,
-  onDouble,
 }: {
-  card?: Card;
+  card: Card;
   selected?: boolean;
-  placeholder?: string;
   style?: { top: number };
   onClick?: (event: MouseEvent) => void;
-  onDouble?: () => void;
 }) {
-  if (!card) {
-    return (
-      <button className="sol-card empty" onClick={onClick}>
-        {placeholder ?? ''}
-      </button>
-    );
+  if (!card.up) {
+    return <button className="sol-card back" style={style} aria-label="Face-down card" />;
   }
   return (
     <button
-      className={`sol-card${card.up ? '' : ' back'}${selected ? ' selected' : ''}${card.up && red(card) ? ' red' : ''}`}
+      className={`sol-card face${selected ? ' selected' : ''}${red(card) ? ' red' : ''}`}
       style={style}
       onClick={onClick}
-      onDoubleClick={onDouble}
+      aria-label={`${RANKS[card.rank]} of ${card.suit}`}
     >
-      {card.up ? (
-        <>
-          <span className="sol-rank">{RANKS[card.rank]}{card.suit}</span>
-          <span className="sol-pip">{card.suit}</span>
-        </>
-      ) : null}
+      <span className="sol-corner">
+        <b>{RANKS[card.rank]}</b>
+        <i>{SUIT_MARK[card.suit]}</i>
+      </span>
+      <CardArt card={card} />
+      <span className="sol-corner bottom">
+        <b>{RANKS[card.rank]}</b>
+        <i>{SUIT_MARK[card.suit]}</i>
+      </span>
     </button>
+  );
+}
+
+const PIPS: Record<number, [number, number][]> = {
+  1: [[50, 50]],
+  2: [[50, 22], [50, 78]],
+  3: [[50, 22], [50, 50], [50, 78]],
+  4: [[32, 24], [68, 24], [32, 76], [68, 76]],
+  5: [[32, 24], [68, 24], [50, 50], [32, 76], [68, 76]],
+  6: [[32, 24], [68, 24], [32, 50], [68, 50], [32, 76], [68, 76]],
+  7: [[32, 24], [68, 24], [50, 37], [32, 50], [68, 50], [32, 76], [68, 76]],
+  8: [[32, 22], [68, 22], [50, 36], [32, 50], [68, 50], [50, 64], [32, 78], [68, 78]],
+  9: [[32, 20], [68, 20], [32, 40], [68, 40], [50, 50], [32, 60], [68, 60], [32, 80], [68, 80]],
+  10: [[32, 18], [68, 18], [50, 30], [32, 40], [68, 40], [32, 60], [68, 60], [50, 70], [32, 82], [68, 82]],
+};
+
+function CardArt({ card }: { card: Card }) {
+  if (card.rank >= 11) {
+    return (
+      <span className="sol-court">
+        <b>{RANKS[card.rank]}</b>
+        <i>{SUIT_MARK[card.suit]}</i>
+      </span>
+    );
+  }
+  return (
+    <span className="sol-pips">
+      {(PIPS[card.rank] ?? []).map(([x, y], index) => (
+        <i key={index} style={{ left: `${x}%`, top: `${y}%` }}>
+          {SUIT_MARK[card.suit]}
+        </i>
+      ))}
+    </span>
   );
 }
