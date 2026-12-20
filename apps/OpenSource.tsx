@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { OWN_REPO_FALLBACK, PROFILE, UPSTREAM_REPOS } from '../data/content';
+import { OsLink } from '../os/OsLink';
 import type { OwnRepoFallback } from '../types';
 
 interface LiveRepo {
@@ -47,13 +48,16 @@ export function OpenSource() {
 
   return (
     <div className="term">
+      <div className="term-toolbar">
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+        <span>Help</span>
+      </div>
       <div>ari@grand-bistro:~$ gh explore {PROFILE.githubUser}</div>
       <p>
-        Public open-source trail for{' '}
-        <a href={PROFILE.github} target="_blank" rel="noreferrer">
-          github.com/{PROFILE.githubUser}
-        </a>
-        . Live metadata loads from the GitHub API when available; otherwise this terminal keeps a
+        Public open-source trail for <OsLink href={PROFILE.github}>github.com/{PROFILE.githubUser}</OsLink>.
+        Live metadata loads from the GitHub API when available; otherwise this terminal keeps a
         static catalog so the window never looks empty.
       </p>
       <div>
@@ -69,9 +73,9 @@ export function OpenSource() {
       <p>Forks and contribution targets. No invented pull-request counts.</p>
       {UPSTREAM_REPOS.map((repo) => (
         <div className="repo-row" key={repo.name}>
-          <a href={repo.href} target="_blank" rel="noreferrer">
+          <OsLink href={repo.href}>
             {repo.owner}/{repo.name}
-          </a>
+          </OsLink>
           <span>{repo.blurb}</span>
         </div>
       ))}
@@ -79,19 +83,14 @@ export function OpenSource() {
       <h2>Own public repositories</h2>
       {repos.map((repo) => (
         <div className="repo-row" key={repo.name}>
-          <a href={repo.html_url} target="_blank" rel="noreferrer">
-            {repo.name}
-          </a>
+          <OsLink href={repo.html_url}>{repo.name}</OsLink>
           <span>
             {repo.language ? `[${repo.language}] ` : ''}
             {repo.description}
             {repo.homepage ? (
               <>
                 {' '}
-                ·{' '}
-                <a href={repo.homepage} target="_blank" rel="noreferrer">
-                  live
-                </a>
+                · <OsLink href={repo.homepage}>live</OsLink>
               </>
             ) : null}
           </span>

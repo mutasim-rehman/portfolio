@@ -34,8 +34,9 @@ export function StickyNote({ x, y, onMove, onClose }: StickyNoteProps) {
       </button>
       <h3>A note from Ari</h3>
       <p>
-        Welcome in. Grand Bistro is already open — that is the portfolio. Recruiters can jump to
-        Dossier from Start. Press Ctrl+K if you like shortcuts.
+        Welcome in. Grand Bistro is already open in Internet Explorer. Projects, Open Source,
+        Research, and Dossier live on the desktop. Links stay inside this PC. Press Ctrl+K for
+        shortcuts.
       </p>
     </aside>
   );

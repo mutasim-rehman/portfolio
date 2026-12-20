@@ -2,11 +2,15 @@ import { useCallback, useMemo, useState } from 'react';
 import { APP_META } from '../data/content';
 import type { AppId, WindowState } from '../types';
 
+const APP_IDS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'recycle'];
+
 const DEFAULTS: Record<AppId, Pick<WindowState, 'x' | 'y' | 'w' | 'h'>> = {
   browser: { x: 128, y: 28, w: 980, h: 640 },
+  projects: { x: 156, y: 48, w: 860, h: 560 },
   opensource: { x: 180, y: 64, w: 760, h: 520 },
   research: { x: 220, y: 72, w: 740, h: 540 },
   resume: { x: 260, y: 56, w: 700, h: 560 },
+  recycle: { x: 320, y: 120, w: 480, h: 320 },
 };
 
 function clampWindow(win: WindowState, vw: number, vh: number): WindowState {
@@ -22,9 +26,8 @@ function clampWindow(win: WindowState, vw: number, vh: number): WindowState {
 function initialWindows(): Record<AppId, WindowState> {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-  const ids: AppId[] = ['browser', 'opensource', 'research', 'resume'];
   const next = {} as Record<AppId, WindowState>;
-  ids.forEach((id, index) => {
+  APP_IDS.forEach((id, index) => {
     next[id] = clampWindow(
       {
         id,
@@ -32,14 +35,13 @@ function initialWindows(): Record<AppId, WindowState> {
         ...DEFAULTS[id],
         z: 10 + index,
         minimized: false,
-        maximized: id === 'browser',
+        maximized: false,
         open: id === 'browser',
       },
       vw,
       vh - 32,
     );
   });
-  next.browser.maximized = false;
   const noteReserve = vw >= 1180 ? 236 : 0;
   next.browser.w = Math.min(980, vw - 140 - noteReserve);
   next.browser.h = Math.min(640, vh - 90);

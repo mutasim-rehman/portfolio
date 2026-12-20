@@ -1,9 +1,10 @@
 import { PROFILE, APP_META } from '../data/content';
 import type { AppId } from '../types';
 import { AppIcon } from './AppIcon';
+import { OsLink } from './OsLink';
 import avatar from '../components/media/m1-removebg-preview.png';
 
-const APPS: AppId[] = ['browser', 'opensource', 'research', 'resume'];
+const APPS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'recycle'];
 
 interface StartMenuProps {
   onOpen: (id: AppId) => void;
@@ -15,9 +16,12 @@ export function StartMenu({ onOpen, onClose }: StartMenuProps) {
     <div className="start-menu" role="menu">
       <div className="start-head">
         <img className="start-avatar" src={avatar} alt="Ari" />
+        <img className="start-flag" src="/assets/xp/windows-flag.png" alt="" />
         <div>
           <strong>{PROFILE.name}</strong>
-          <div style={{ fontSize: 12, opacity: 0.9 }}>{PROFILE.shortName} · {PROFILE.school}</div>
+          <div className="start-sub">
+            {PROFILE.shortName} · {PROFILE.school}
+          </div>
         </div>
       </div>
       <div className="start-cols">
@@ -31,24 +35,27 @@ export function StartMenu({ onOpen, onClose }: StartMenuProps) {
                 onClose();
               }}
             >
-              <AppIcon id={id} />
+              <AppIcon id={id} size={28} />
               {APP_META[id].title}
             </button>
           ))}
         </div>
         <div className="start-right">
-          <a className="start-item" href={PROFILE.github} target="_blank" rel="noreferrer">
+          <OsLink className="start-item" href={PROFILE.github}>
             GitHub
-          </a>
-          <a className="start-item" href={PROFILE.linkedin} target="_blank" rel="noreferrer">
+          </OsLink>
+          <OsLink className="start-item" href={PROFILE.linkedin}>
             LinkedIn
-          </a>
-          <a className="start-item" href={`mailto:${PROFILE.email}`}>
+          </OsLink>
+          <OsLink className="start-item" href={`mailto:${PROFILE.email}`}>
             Email Ari
-          </a>
-          <a className="start-item" href={PROFILE.fdc} target="_blank" rel="noreferrer">
+          </OsLink>
+          <OsLink className="start-item" href={PROFILE.fdc}>
             FAST Developers Club
-          </a>
+          </OsLink>
+          <OsLink className="start-item" href={PROFILE.instagram}>
+            Instagram
+          </OsLink>
         </div>
       </div>
       <div className="start-foot">

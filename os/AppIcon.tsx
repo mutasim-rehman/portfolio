@@ -1,9 +1,23 @@
-import { BookOpen, FileText, Globe, Terminal } from 'lucide-react';
 import type { AppId } from '../types';
 
+const SRC: Record<AppId, string> = {
+  browser: '/assets/xp/ie.png',
+  projects: '/assets/xp/my-computer.png',
+  opensource: '/assets/xp/command-prompt.png',
+  research: '/assets/xp/notepad.png',
+  resume: '/assets/xp/folder.png',
+  recycle: '/assets/xp/recycle-bin.png',
+};
+
 export function AppIcon({ id, size = 18 }: { id: AppId; size?: number }) {
-  if (id === 'browser') return <Globe size={size} />;
-  if (id === 'opensource') return <Terminal size={size} />;
-  if (id === 'research') return <BookOpen size={size} />;
-  return <FileText size={size} />;
+  return (
+    <img
+      className="app-icon"
+      src={SRC[id]}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+    />
+  );
 }

@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { AppId, WindowState } from '../types';
 import { AppIcon } from './AppIcon';
@@ -28,6 +28,7 @@ export function WindowFrame({
 }: WindowFrameProps) {
   const drag = useRef<{ dx: number; dy: number } | null>(null);
   const resizing = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
 
   if (!win.open || win.minimized) return null;
 
@@ -46,24 +47,11 @@ export function WindowFrame({
     onMove(win.id, x, y);
   };
 
-  const onTitlePointerUp = () => {
-    drag.current = null;
-  };
-
   const onResizePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     event.stopPropagation();
     onFocus(win.id);
     resizing.current = { x: event.clientX, y: event.clientY, w: win.w, h: win.h };
     event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const onResizePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!resizing.current) return;
-    onResize(
-      win.id,
-      resizing.current.w + (event.clientX - resizing.current.x),
-      resizing.current.h + (event.clientY - resizing.current.y),
-    );
   };
 
   const style = win.maximized
@@ -85,7 +73,9 @@ export function WindowFrame({
         className="xp-titlebar"
         onPointerDown={onTitlePointerDown}
         onPointerMove={onTitlePointerMove}
-        onPointerUp={onTitlePointerUp}
+        onPointerUp={() => {
+          drag.current = null;
+        }}
         onDoubleClick={() => onToggleMax(win.id)}
       >
         <AppIcon id={win.id} size={14} />
@@ -102,12 +92,49 @@ export function WindowFrame({
           </button>
         </div>
       </div>
+      <div className="xp-menubar" onMouseLeave={() => setMenu(null)}>
+        {['File', 'Edit', 'View', 'Help'].map((label) => (
+          <div className="xp-menu" key={label}>
+            <button
+              className={menu === label ? 'open' : ''}
+              onClick={() => setMenu((current) => (current === label ? null : label))}
+            >
+              {label}
+            </button>
+            {menu === label && (
+              <div className="xp-menu-drop">
+                {label === 'File' && (
+                  <button onClick={() => onClose(win.id)}>Close</button>
+                )}
+                {label === 'Edit' && <button disabled>Copy</button>}
+                {label === 'View' && (
+                  <>
+                    <button onClick={() => onToggleMax(win.id)}>
+                      {win.maximized ? 'Restore' : 'Maximize'}
+                    </button>
+                    <button onClick={() => onMinimize(win.id)}>Minimize</button>
+                  </>
+                )}
+                {label === 'Help' && <button disabled>About this PC</button>}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
       <div className="xp-body">{children}</div>
+      <div className="xp-statusbar">Ready</div>
       {!win.maximized && (
         <div
           className="xp-resize"
           onPointerDown={onResizePointerDown}
-          onPointerMove={onResizePointerMove}
+          onPointerMove={(event) => {
+            if (!resizing.current) return;
+            onResize(
+              win.id,
+              resizing.current.w + (event.clientX - resizing.current.x),
+              resizing.current.h + (event.clientY - resizing.current.y),
+            );
+          }}
           onPointerUp={() => {
             resizing.current = null;
           }}

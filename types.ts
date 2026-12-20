@@ -1,8 +1,10 @@
-export type AppId = 'browser' | 'opensource' | 'research' | 'resume';
+export type AppId = 'browser' | 'projects' | 'opensource' | 'research' | 'resume' | 'recycle';
 
-export type BistroPage = 'reception' | 'menu' | 'screening' | 'reservations';
+export type BistroPage = 'home' | 'about' | 'specials';
 
-export type WallpaperId = 'hills' | 'night' | 'cream';
+export type WallpaperId = 'bliss' | 'autumn' | 'azul';
+
+export type ProjectCategory = 'flagship' | 'classic' | 'research';
 
 export interface WindowState {
   id: AppId;
@@ -23,6 +25,7 @@ export interface FlagshipProject {
   blurb: string;
   year: string;
   tags: string[];
+  image: string;
   live?: string;
   github: string;
 }
@@ -36,14 +39,20 @@ export interface ClassicProject {
   image: string;
   tags: string[];
   link: string;
+  github?: string;
 }
 
-export interface CinemaFilm {
+export interface CatalogProject {
   id: string;
   title: string;
-  description: string;
-  source: string;
-  poster: string;
+  blurb: string;
+  year: string;
+  role?: string;
+  tags: string[];
+  image: string;
+  category: ProjectCategory;
+  live?: string;
+  github?: string;
 }
 
 export interface ResearchPaper {
@@ -53,6 +62,7 @@ export interface ResearchPaper {
   summary: string;
   question: string;
   notes: string[];
+  image: string;
   live?: string;
   github: string;
 }
@@ -79,4 +89,12 @@ export interface OwnRepoFallback {
   language: string | null;
   html_url: string;
   homepage: string | null;
+}
+
+export interface BrowserTab {
+  id: string;
+  title: string;
+  url: string;
+  history: string[];
+  index: number;
 }
