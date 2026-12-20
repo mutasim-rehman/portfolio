@@ -29,7 +29,7 @@ export function Desktop() {
   const [clock, setClock] = useState(() => formatClock(new Date()));
 
   useEffect(() => {
-    setNotePos({ x: Math.max(240, window.innerWidth - 250), y: 88 });
+    setNotePos({ x: Math.max(240, window.innerWidth - 226), y: 96 });
     const timer = window.setInterval(() => setClock(formatClock(new Date())), 1000);
     return () => window.clearInterval(timer);
   }, []);

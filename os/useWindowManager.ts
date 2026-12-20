@@ -40,9 +40,10 @@ function initialWindows(): Record<AppId, WindowState> {
     );
   });
   next.browser.maximized = false;
-  next.browser.w = Math.min(980, vw - 180);
+  const noteReserve = vw >= 1180 ? 236 : 0;
+  next.browser.w = Math.min(980, vw - 140 - noteReserve);
   next.browser.h = Math.min(640, vh - 90);
-  next.browser.x = Math.max(120, Math.round((vw - next.browser.w) / 2));
+  next.browser.x = Math.max(112, Math.round((vw - noteReserve - next.browser.w) / 2) + 36);
   next.browser.y = 28;
   return next;
 }
