@@ -14,7 +14,7 @@ export function StartMenu({ onOpen, onClose }: StartMenuProps) {
   return (
     <div className="start-menu" role="menu">
       <div className="start-head">
-        <img className="start-avatar" src={avatar} alt="" />
+        <img className="start-avatar" src={avatar} alt="Ari" />
         <div>
           <strong>{PROFILE.name}</strong>
           <div style={{ fontSize: 12, opacity: 0.9 }}>{PROFILE.shortName} · {PROFILE.school}</div>

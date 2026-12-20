@@ -332,8 +332,9 @@ a { color: inherit; }
   height: 42px;
   border-radius: 4px;
   border: 2px solid #fff;
-  object-fit: cover;
-  background: #fdf4dc;
+  object-fit: contain;
+  background: #9b2335;
+  padding: 4px;
 }
 
 .start-cols {
@@ -358,6 +359,7 @@ a { color: inherit; }
   font-size: 12px;
 }
 
+a.start-item { text-decoration: none; color: inherit; }
 .start-item:hover { background: #316ac5; color: #fff; }
 .start-right .start-item:hover { background: #316ac5; color: #fff; }
 
@@ -380,7 +382,7 @@ a { color: inherit; }
 .sticky-note {
   position: absolute;
   width: 210px;
-  z-index: 40;
+  z-index: 6;
   background: #fff59a;
   box-shadow: 3px 4px 10px rgba(0,0,0,0.25);
   padding: 12px 12px 14px;
@@ -500,11 +502,11 @@ a { color: inherit; }
 
 .bookmarks {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px 6px 6px;
   background: #ece9d8;
   border-bottom: 1px solid #d4d0c8;
-  overflow-x: auto;
 }
 
 .bookmarks button {
@@ -698,11 +700,16 @@ a { color: inherit; }
   width: 100%;
   background: transparent;
   border: 0;
-  border-bottom: 1px solid rgba(197,160,89,0.5);
-  color: var(--hotel-cream);
+  border-bottom: 1px solid rgba(197,160,89,0.7);
+  color: #fff8e8;
   padding: 8px 0;
   margin-bottom: 10px;
   outline: none;
+}
+
+.reserve-panel input::placeholder,
+.reserve-panel textarea::placeholder {
+  color: rgba(253, 244, 220, 0.88);
 }
 
 .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
@@ -799,8 +806,9 @@ a { color: inherit; }
   border: 0;
   background: transparent;
   color: #fff;
-  padding: 10px 4px 12px;
-  font-size: 11px;
+  min-height: 48px;
+  padding: 12px 4px 14px;
+  font-size: 12px;
   cursor: pointer;
 }
 

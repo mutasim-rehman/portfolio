@@ -38,7 +38,8 @@ export function OpenSource() {
           setStatus('live');
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
         setStatus('error');
       });
     return () => controller.abort();

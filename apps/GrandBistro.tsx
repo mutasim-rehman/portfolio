@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   CLASSIC_PROJECTS,
   CINEMA_PLAYLIST,
@@ -21,29 +21,37 @@ export function GrandBistro() {
   const [index, setIndex] = useState(0);
   const [film, setFilm] = useState(0);
   const [sent, setSent] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   const current = PAGES.find((item) => item.id === page) ?? PAGES[0];
+
+  const showPage = (next: BistroPage) => {
+    setPage(next);
+    requestAnimationFrame(() => {
+      pageRef.current?.scrollTo({ top: 0 });
+    });
+  };
 
   const go = (next: BistroPage) => {
     const trimmed = history.slice(0, index + 1);
     const updated = [...trimmed, next];
     setHistory(updated);
     setIndex(updated.length - 1);
-    setPage(next);
+    showPage(next);
   };
 
   const back = () => {
     if (index === 0) return;
     const nextIndex = index - 1;
     setIndex(nextIndex);
-    setPage(history[nextIndex]);
+    showPage(history[nextIndex]);
   };
 
   const forward = () => {
     if (index >= history.length - 1) return;
     const nextIndex = index + 1;
     setIndex(nextIndex);
-    setPage(history[nextIndex]);
+    showPage(history[nextIndex]);
   };
 
   const mailto = useMemo(() => `mailto:${PROFILE.email}`, []);
@@ -85,7 +93,7 @@ export function GrandBistro() {
         ))}
         <button onClick={() => window.open(PROFILE.github, '_blank', 'noreferrer')}>GitHub</button>
       </div>
-      <div className="browser-page">
+      <div className="browser-page" ref={pageRef}>
         <div className="bistro">
           <header className="bistro-hero">
             <div className="bistro-kicker">The Grand Bistro · est. curiosity</div>
