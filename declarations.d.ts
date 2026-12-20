@@ -1,22 +1,3 @@
-import { ThreeElements } from '@react-three/fiber';
-
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      group: any;
-      mesh: any;
-      boxGeometry: any;
-      meshStandardMaterial: any;
-      planeGeometry: any;
-      cylinderGeometry: any;
-      torusGeometry: any;
-      ambientLight: any;
-      directionalLight: any;
-      fog: any;
-    }
-  }
-}
-
 declare module '*.png' {
   const value: string;
   export default value;
@@ -28,6 +9,11 @@ declare module '*.jpg' {
 }
 
 declare module '*.jpeg' {
+  const value: string;
+  export default value;
+}
+
+declare module '*.webp' {
   const value: string;
   export default value;
 }
