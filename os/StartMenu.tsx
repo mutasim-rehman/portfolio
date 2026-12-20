@@ -41,19 +41,19 @@ export function StartMenu({ onOpen, onClose }: StartMenuProps) {
           ))}
         </div>
         <div className="start-right">
-          <OsLink className="start-item" href={PROFILE.github}>
+          <OsLink className="start-item" href={PROFILE.github} onNavigate={onClose}>
             GitHub
           </OsLink>
-          <OsLink className="start-item" href={PROFILE.linkedin}>
+          <OsLink className="start-item" href={PROFILE.linkedin} onNavigate={onClose}>
             LinkedIn
           </OsLink>
-          <OsLink className="start-item" href={`mailto:${PROFILE.email}`}>
+          <OsLink className="start-item" href={`mailto:${PROFILE.email}`} onNavigate={onClose}>
             Email Ari
           </OsLink>
-          <OsLink className="start-item" href={PROFILE.fdc}>
+          <OsLink className="start-item" href={PROFILE.fdc} onNavigate={onClose}>
             FAST Developers Club
           </OsLink>
-          <OsLink className="start-item" href={PROFILE.instagram}>
+          <OsLink className="start-item" href={PROFILE.instagram} onNavigate={onClose}>
             Instagram
           </OsLink>
         </div>
