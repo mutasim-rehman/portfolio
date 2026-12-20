@@ -443,6 +443,7 @@ a.start-item { text-decoration: none; color: inherit; }
   gap: 2px;
   padding: 4px 6px 0;
   background: #d4d0c8;
+  overflow-x: auto;
 }
 .ie-tabs button {
   border: 1px solid #aca899;
@@ -457,7 +458,7 @@ a.start-item { text-decoration: none; color: inherit; }
   white-space: nowrap;
 }
 .ie-tabs button.active { background: #fff; font-weight: 700; }
-.ie-tab-add { min-width: 24px; }
+.ie-tab-add { min-width: 24px; flex: 0 0 auto; }
 .browser-nav {
   display: flex;
   align-items: center;
@@ -815,10 +816,10 @@ a.start-item { text-decoration: none; color: inherit; }
 }
 .diner-starburst {
   position: absolute;
-  right: 16px;
-  top: 16px;
-  width: 78px;
-  height: 78px;
+  right: 12px;
+  top: 12px;
+  width: 92px;
+  height: 92px;
   background: var(--diner-red);
   color: #fff;
   display: grid;
@@ -826,8 +827,13 @@ a.start-item { text-decoration: none; color: inherit; }
   text-align: center;
   font-family: var(--font-condensed);
   font-size: 11px;
+  line-height: 1.15;
   letter-spacing: 0.04em;
   clip-path: polygon(50% 0, 61% 18%, 82% 10%, 78% 32%, 100% 38%, 82% 52%, 96% 72%, 74% 70%, 68% 92%, 50% 78%, 32% 92%, 26% 70%, 4% 72%, 18% 52%, 0 38%, 22% 32%, 18% 10%, 39% 18%);
+}
+.diner-starburst span {
+  display: block;
+  max-width: 52px;
 }
 .diner-starburst.teal { background: var(--diner-teal); top: auto; bottom: 16px; }
 .diner-menu-item {
@@ -1092,6 +1098,8 @@ a.start-item { text-decoration: none; color: inherit; }
   .diner-hero-photo { margin-bottom: 8px; height: 140px; }
   .diner-top, .diner-foot { flex-direction: column; align-items: flex-start; }
   .diner-starburst { position: static; margin: 8px 0; }
+  .browser-nav .address-bar { flex: 1 1 140px; min-width: 0; }
+  .ie-external { flex: 0 0 auto; }
 }
 
 @media print {

@@ -120,7 +120,13 @@ export function GrandBistro({ page }: { page: BistroPage }) {
             {SKILLS.desserts.map((skill) => (
               <Leader key={skill} label={skill} value="Side" />
             ))}
-            <div className="diner-starburst teal">DAILY SPECIAL</div>
+            <div className="diner-starburst teal">
+              <span>
+                DAILY
+                <br />
+                SPECIAL
+              </span>
+            </div>
           </div>
         </section>
       )}
@@ -131,7 +137,13 @@ export function GrandBistro({ page }: { page: BistroPage }) {
             <div className="diner-menu-board">
               <div className="diner-script diner-poster-title">Today&apos;s Specials</div>
               <div className="diner-angle">Chef&apos;s Selections · 2025–2026</div>
-              <div className="diner-starburst">NEW IN 2026</div>
+              <div className="diner-starburst">
+                <span>
+                  NEW IN
+                  <br />
+                  2026
+                </span>
+              </div>
 
               <Ribbon>FLAGSHIP PLATES</Ribbon>
               {FLAGSHIP_PROJECTS.map((project) => (
