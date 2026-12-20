@@ -57,18 +57,31 @@ function parseGitHub(url: string): ParsedGitHub | null {
   }
 }
 
+async function githubResponse(apiUrl: string, signal: AbortSignal, accept?: string): Promise<Response> {
+  const proxy = `/api/github?url=${encodeURIComponent(apiUrl)}${accept ? `&accept=${encodeURIComponent(accept)}` : ''}`;
+  try {
+    const proxied = await fetch(proxy, { signal });
+    if (proxied.ok) return proxied;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+  }
+  const direct = await fetch(apiUrl, {
+    signal,
+    headers: {
+      Accept: accept ?? 'application/vnd.github+json',
+    },
+  });
+  if (!direct.ok) throw new Error(`GitHub returned ${direct.status}`);
+  return direct;
+}
+
 async function githubJson<T>(apiUrl: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(`/api/github?url=${encodeURIComponent(apiUrl)}`, { signal });
-  if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+  const response = await githubResponse(apiUrl, signal);
   return (await response.json()) as T;
 }
 
 async function githubText(apiUrl: string, signal: AbortSignal): Promise<string> {
-  const response = await fetch(
-    `/api/github?url=${encodeURIComponent(apiUrl)}&accept=${encodeURIComponent('application/vnd.github.raw')}`,
-    { signal },
-  );
-  if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+  const response = await githubResponse(apiUrl, signal, 'application/vnd.github.raw');
   return response.text();
 }
 

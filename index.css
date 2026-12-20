@@ -983,6 +983,15 @@ a.start-item { text-decoration: none; color: inherit; }
 }
 .yt-page h2 { margin: 0 0 4px; font-size: 18px; }
 .yt-player { width: 100%; min-height: 360px; border: 2px inset #d4d0c8; background: #000; flex: 1; }
+.yt-search { display: flex; gap: 6px; margin-bottom: 10px; }
+.yt-search input { flex: 1; min-width: 0; }
+.yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.yt-card {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 6px;
+  border: 2px outset #f4f2ea; background: #fff; cursor: pointer;
+}
+.yt-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #111; }
+.yt-card span { font-size: 11px; color: #444; }
 .live-page { padding: 0; }
 .live-note { padding: 8px 10px; background: #ffffe1; border-bottom: 1px solid #aca899; font-size: 12px; }
 .search-page a { color: #0000ee; }

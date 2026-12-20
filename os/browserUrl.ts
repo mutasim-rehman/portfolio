@@ -1,5 +1,24 @@
 export type PageKind = 'bistro' | 'portal' | 'pdf' | 'github' | 'youtube' | 'search' | 'mail' | 'web' | 'blocked';
 
+export function isYouTubeHost(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtu.be' || host === 'youtube-nocookie.com' || host.endsWith('.youtube.com');
+  } catch {
+    return false;
+  }
+}
+
+export function youtubeSearchQuery(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (!isYouTubeHost(url)) return '';
+    return parsed.searchParams.get('search_query') ?? parsed.searchParams.get('q') ?? '';
+  } catch {
+    return '';
+  }
+}
+
 export function youtubeTarget(url: string): { videoId?: string; playlistId?: string } | null {
   try {
     const parsed = new URL(url);
@@ -59,7 +78,7 @@ export function classifyUrl(url: string): PageKind {
   try {
     const parsed = new URL(url);
     const host = parsed.hostname.replace(/^www\./, '');
-    if (youtubeTarget(url)) return 'youtube';
+    if (isYouTubeHost(url)) return 'youtube';
     if (parsed.pathname.toLowerCase().endsWith('.pdf')) return 'pdf';
     if (host === 'github.com' || host === 'www.github.com') return 'github';
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return 'web';
@@ -84,7 +103,10 @@ export function titleForUrl(url: string): string {
   if (url.startsWith('mailto:')) return 'Outlook Express';
   try {
     const parsed = new URL(url);
-    if (youtubeTarget(url)) return 'YouTube';
+    if (isYouTubeHost(url)) {
+      const query = youtubeSearchQuery(url);
+      return query ? `YouTube: ${query}` : 'YouTube';
+    }
     if (parsed.hostname.includes('github.com')) {
       const parts = parsed.pathname.split('/').filter(Boolean);
       if (parts.length >= 2) return `${parts[0]}/${parts[1]} — GitHub`;

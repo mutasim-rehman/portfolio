@@ -1,7 +1,7 @@
 import path from 'path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { dispatchApi } from './server/apiDispatch';
+import { dispatchApi } from './api/_lib/routes';
 
 function localApi(): Plugin {
   const attach = (server: { middlewares: { use: (fn: (req: { url?: string }, res: { statusCode: number; setHeader: (name: string, value: string) => void; end: (body?: Buffer | string) => void }, next: () => void) => void) => void } }) => {
