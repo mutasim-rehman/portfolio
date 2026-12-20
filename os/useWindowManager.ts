@@ -24,10 +24,10 @@ const DEFAULTS: Record<AppId, Pick<WindowState, 'x' | 'y' | 'w' | 'h'>> = {
   resume: { x: 180, y: 32, w: 920, h: 660 },
   recycle: { x: 320, y: 120, w: 480, h: 320 },
   games: { x: 200, y: 50, w: 560, h: 500 },
-  minesweeper: { x: 220, y: 40, w: 560, h: 560 },
-  solitaire: { x: 160, y: 40, w: 760, h: 580 },
-  pinball: { x: 280, y: 24, w: 420, h: 700 },
-  cakes: { x: 220, y: 28, w: 580, h: 660 },
+  minesweeper: { x: 280, y: 48, w: 280, h: 400 },
+  solitaire: { x: 80, y: 28, w: 900, h: 640 },
+  pinball: { x: 160, y: 12, w: 740, h: 780 },
+  cakes: { x: 180, y: 24, w: 680, h: 620 },
 };
 
 function clampWindow(win: WindowState, vw: number, vh: number): WindowState {
@@ -125,7 +125,7 @@ export function useWindowManager() {
       ...prev,
       [id]: {
         ...prev[id],
-        w: Math.max(360, w),
+        w: Math.max(240, w),
         h: Math.max(240, h),
         maximized: false,
       },

@@ -74,12 +74,12 @@ function DesktopInner({ wm }: { wm: ReturnType<typeof useWindowManager> }) {
       resume: <ResumeDossier />,
       recycle: <RecycleBin />,
       games: <GamesLauncher onOpen={wm.openApp} />,
-      minesweeper: <Minesweeper />,
+      minesweeper: <Minesweeper onLevel={(size) => wm.resize('minesweeper', size.w, size.h)} />,
       solitaire: <Solitaire />,
       pinball: <Pinball />,
       cakes: <ComfyCakes />,
     }),
-    [wm.openApp],
+    [wm.openApp, wm.resize],
   );
 
   return (

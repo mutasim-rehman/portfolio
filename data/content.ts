@@ -701,6 +701,24 @@ export const UPSTREAM_REPOS: UpstreamRepo[] = [
     blurb: 'The interactive graphing library for Python.',
     href: 'https://github.com/plotly/plotly.py',
   },
+  {
+    name: 'duckdb',
+    owner: 'duckdb',
+    blurb: 'An in-process SQL OLAP database.',
+    href: 'https://github.com/duckdb/duckdb',
+  },
+  {
+    name: 'arrow',
+    owner: 'apache',
+    blurb: 'A cross-language development platform for in-memory analytics.',
+    href: 'https://github.com/apache/arrow',
+  },
+  {
+    name: 'scipy',
+    owner: 'scipy',
+    blurb: 'Fundamental algorithms for scientific computing in Python.',
+    href: 'https://github.com/scipy/scipy',
+  },
 ];
 
 export const UPSTREAM_PULLS: UpstreamPullRequest[] = [
@@ -743,6 +761,14 @@ export const UPSTREAM_PULLS: UpstreamPullRequest[] = [
     title: 'fix: Reject malformed Parquet page num_values without panicking',
     status: 'open',
     href: 'https://github.com/pola-rs/polars/pull/31734',
+  },
+  {
+    repo: 'polars',
+    owner: 'pola-rs',
+    number: 31735,
+    title: 'fix: Do not CSE-hoist fallible expressions out of when/then',
+    status: 'open',
+    href: 'https://github.com/pola-rs/polars/pull/31735',
   },
   {
     repo: 'xla',
@@ -799,6 +825,38 @@ export const UPSTREAM_PULLS: UpstreamPullRequest[] = [
     title: 'docs: document tozeroy fills across missing data (refs #5632)',
     status: 'closed',
     href: 'https://github.com/plotly/plotly.py/pull/5872',
+  },
+  {
+    repo: 'duckdb',
+    owner: 'duckdb',
+    number: 30618,
+    title: 'Fix approx_quantile returning above max for all-negative inputs',
+    status: 'open',
+    href: 'https://github.com/duckdb/duckdb/pull/30618',
+  },
+  {
+    repo: 'arrow',
+    owner: 'apache',
+    number: 56332,
+    title: 'GH-55909: [C++] Fix list_element for list-view arrays',
+    status: 'open',
+    href: 'https://github.com/apache/arrow/pull/56332',
+  },
+  {
+    repo: 'arrow',
+    owner: 'apache',
+    number: 56331,
+    title: 'GH-56237: [Python] Fix ChunkedArray.to_numpy for null dictionary indices',
+    status: 'open',
+    href: 'https://github.com/apache/arrow/pull/56331',
+  },
+  {
+    repo: 'scipy',
+    owner: 'scipy',
+    number: 27326,
+    title: 'BUG: io.mmread: prevent heap OOB write on non-square symmetric array Matrix Market files',
+    status: 'open',
+    href: 'https://github.com/scipy/scipy/pull/27326',
   },
 ];
 
