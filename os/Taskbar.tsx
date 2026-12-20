@@ -16,8 +16,8 @@ export function Taskbar({ windows, activeId, startOpen, clock, onStart, onPill }
 
   return (
     <footer className="taskbar">
-      <button className={`start-btn${startOpen ? ' open' : ''}`} onClick={onStart}>
-        <span aria-hidden>⊞</span> start
+      <button className={`start-btn${startOpen ? ' open' : ''}`} onClick={onStart} aria-label="Start">
+        <img src="/assets/xp/start-btn.png" alt="" />
       </button>
       <div className="task-pills">
         {open.map((win) => (

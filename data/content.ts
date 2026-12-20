@@ -1,15 +1,5 @@
-import neoImg from '../components/media/neo.png';
-import solar3dImg from '../components/media/3du.png';
-import solar2dImg from '../components/media/2du.png';
-import floodImg from '../components/media/flood.png';
-import gestureImg from '../components/media/3.png';
-import chladniImg from '../components/media/cp.jpg';
-import chladniVideo from '../components/media/chladni_oogway-ascends.mp4';
-import neoVideo from '../components/media/neo.mp4';
-import solar3dVideo from '../components/media/3du.mp4';
-import gestureVideo from '../components/media/gcf.mp4';
 import type {
-  CinemaFilm,
+  CatalogProject,
   ClassicProject,
   FlagshipProject,
   OwnRepoFallback,
@@ -47,6 +37,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'A 3D multiplayer city where every building is a GitHub user. Explore, drive vehicles, and complete side quests built from developer activity.',
     year: '2026',
     tags: ['Three.js', 'Next.js', 'Multiplayer'],
+    image: '/assets/projects/git-city.png',
     live: 'https://git-pakistan.vercel.app',
     github: 'https://github.com/mutasim-rehman/git-city',
   },
@@ -57,6 +48,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'A cross-device AI assistant that understands commands, automates desktop tasks, and interacts across mobile, desktop, and web.',
     year: '2026',
     tags: ['Python', 'Voice', 'Agents'],
+    image: '/assets/projects/jarvis.png',
     live: 'https://jarvis-labs.vercel.app',
     github: 'https://github.com/mutasim-rehman/jarvis',
   },
@@ -67,36 +59,37 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       "A computer-vision Rubik's Cube solving robot with ML-assisted color classification and algorithmic solving.",
     year: '2026',
     tags: ['OpenCV', 'Python', 'Robotics'],
+    image: '/assets/projects/rubiks.png',
     live: 'https://rubiks-cube-solver-phi.vercel.app',
     github: 'https://github.com/mutasim-rehman/rubiks-cube-solver',
   },
   {
     id: 'dayfold',
     title: 'Project Dayfold',
-    blurb:
-      'A personalized English and Urdu daily newspaper MVP, built for a hackathon.',
+    blurb: 'A personalized English and Urdu daily newspaper MVP, built for a hackathon.',
     year: '2026',
     tags: ['TypeScript', 'Hackathon', 'Urdu'],
+    image: '/assets/projects/dayfold.png',
     live: 'https://project-dayfold.vercel.app',
     github: 'https://github.com/mutasim-rehman/project-dayfold',
   },
   {
     id: 'wallet',
     title: 'Walle-T',
-    blurb:
-      'A financial application with stock market prediction and a financial advisor chatbot.',
+    blurb: 'A financial application with stock market prediction and a financial advisor chatbot.',
     year: '2026',
     tags: ['React', 'Finance', 'Chatbot'],
+    image: '/assets/projects/wallet.png',
     live: 'https://walle-t.vercel.app',
     github: 'https://github.com/mutasim-rehman/walle-t',
   },
   {
     id: 'proposal-iq',
     title: 'Proposal IQ',
-    blurb:
-      'An AI-powered bid and proposal response MVP built for the CUST Hackathon.',
+    blurb: 'An AI-powered bid and proposal response MVP built for the CUST Hackathon.',
     year: '2026',
     tags: ['FastAPI', 'RAG', 'Hackathon'],
+    image: '/assets/projects/proposal-iq.png',
     github: 'https://github.com/mutasim-rehman/proposal-iq',
   },
   {
@@ -106,6 +99,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'Complementary skills for tactile collage-style vertical reels, covering filmed footage and fully animated paper-collage stories.',
     year: '2026',
     tags: ['Python', 'Video', 'Skills'],
+    image: '/assets/projects/framecraft.jpg',
     github: 'https://github.com/mutasim-rehman/framecraft-skill',
   },
 ];
@@ -118,9 +112,10 @@ export const CLASSIC_PROJECTS: ClassicProject[] = [
       'Explore near-Earth objects and asteroids in this educational simulation, including trajectories, compositions, and potential risks.',
     role: 'Frontend & Simulation',
     year: '2024',
-    image: neoImg,
+    image: '/assets/projects/neo.png',
     tags: ['Simulation', 'Space', 'Education'],
     link: 'https://mutasim-rehman.github.io/Near-Earth-Objects/',
+    github: 'https://github.com/mutasim-rehman/Near-Earth-Objects',
   },
   {
     id: 'solar-3d',
@@ -129,9 +124,10 @@ export const CLASSIC_PROJECTS: ClassicProject[] = [
       'An immersive 3D solar system with planets, moons, and asteroids, built to make orbital neighborhoods explorable.',
     role: 'Graphics Engineer',
     year: '2023',
-    image: solar3dImg,
+    image: '/assets/projects/solar3d.png',
     tags: ['Three.js', 'WebGL', 'Physics'],
     link: 'https://mutasim-rehman.github.io/Solar-System/',
+    github: 'https://github.com/mutasim-rehman/Solar-System',
   },
   {
     id: 'solar-2d',
@@ -140,9 +136,10 @@ export const CLASSIC_PROJECTS: ClassicProject[] = [
       'A 2D solar system explorer for navigating planets, moons, and asteroids while learning their characteristics.',
     role: 'Frontend Dev',
     year: '2023',
-    image: solar2dImg,
+    image: '/assets/projects/solar2d.png',
     tags: ['JS', 'Educational', '2D'],
     link: 'https://mutasim-rehman.github.io/Universe/',
+    github: 'https://github.com/mutasim-rehman/Universe',
   },
   {
     id: 'flood',
@@ -151,9 +148,10 @@ export const CLASSIC_PROJECTS: ClassicProject[] = [
       'An end-to-end ML pipeline for flood risk prediction in Pakistan, with weather and terrain collection, feature engineering, and an XGBoost model.',
     role: 'Data Scientist',
     year: '2024',
-    image: floodImg,
+    image: '/assets/projects/flood.png',
     tags: ['XGBoost', 'Python', 'Data Pipeline'],
     link: 'https://github.com/mutasim-rehman/flood-prediction-project',
+    github: 'https://github.com/mutasim-rehman/flood-prediction-project',
   },
   {
     id: 'gesture',
@@ -162,9 +160,10 @@ export const CLASSIC_PROJECTS: ClassicProject[] = [
       'Flappy Bird controlled by live hand gestures instead of a keyboard, using computer vision.',
     role: 'Game Developer',
     year: '2023',
-    image: gestureImg,
+    image: '/assets/projects/flappy.png',
     tags: ['OpenCV', 'Python', 'CV'],
     link: 'https://github.com/mutasim-rehman/Gesture-Controlled-Flappy-Bird',
+    github: 'https://github.com/mutasim-rehman/Gesture-Controlled-Flappy-Bird',
   },
   {
     id: 'chladni',
@@ -173,44 +172,10 @@ export const CLASSIC_PROJECTS: ClassicProject[] = [
       'An interactive simulation of Chladni patterns, visualizing sound vibrations as geometric figures.',
     role: 'Creative Coder',
     year: '2023',
-    image: chladniImg,
+    image: '/assets/projects/chladni.jpg',
     tags: ['Physics', 'Math', 'Visualization'],
     link: 'https://github.com/mutasim-rehman/Chladni-patterns',
-  },
-];
-
-export const CINEMA_PLAYLIST: CinemaFilm[] = [
-  {
-    id: 'chladni',
-    title: 'The Chladni Resonance',
-    description:
-      'Watch as sound transforms into visuals through geometric vibrations in this physics simulation.',
-    source: chladniVideo,
-    poster: chladniImg,
-  },
-  {
-    id: 'neo',
-    title: 'Near Earth Objects',
-    description:
-      'A tracking simulation of hazardous asteroids and their celestial trajectories.',
-    source: neoVideo,
-    poster: neoImg,
-  },
-  {
-    id: '3du',
-    title: 'Solar System 3D',
-    description:
-      'An immersive three-dimensional voyage through our planetary neighborhood.',
-    source: solar3dVideo,
-    poster: solar3dImg,
-  },
-  {
-    id: 'gcf',
-    title: 'Gesture Flappy Bird',
-    description:
-      'Computer vision gameplay allowing hand movements to control the flight.',
-    source: gestureVideo,
-    poster: gestureImg,
+    github: 'https://github.com/mutasim-rehman/Chladni-patterns',
   },
 ];
 
@@ -228,6 +193,7 @@ export const RESEARCH_PAPERS: ResearchPaper[] = [
       'Comparison: MAS-FP16 specialist teams versus a single quantized generalist, under matched host-adjusted process RSS and token budgets.',
       'Metrics emphasize grounding, invented amounts, and missed mismatches rather than generic leaderboard scores.',
     ],
+    image: '/assets/projects/agere.png',
     live: 'https://project-agere.vercel.app',
     github: 'https://github.com/mutasim-rehman/project-agere',
   },
@@ -235,8 +201,7 @@ export const RESEARCH_PAPERS: ResearchPaper[] = [
     id: 'causalfade',
     title: 'Project CausalFade',
     kicker: 'Quantization, causal reasoning, and AI agents',
-    summary:
-      'Advanced statistics research on model quantization, causal reasoning, and AI agents.',
+    summary: 'Advanced statistics research on model quantization, causal reasoning, and AI agents.',
     question:
       'Does aggressive post-training quantization increase an AI agent’s reliance on misleading associations when choosing interventions?',
     notes: [
@@ -244,8 +209,35 @@ export const RESEARCH_PAPERS: ResearchPaper[] = [
       'Causal claims are kept separate from prompt sensitivity, format compliance, arithmetic execution, and general task performance.',
       'Experiments compare matched tasks where an observational association either agrees or conflicts with the beneficial causal intervention.',
     ],
+    image: '/assets/projects/causalfade.png',
     github: 'https://github.com/mutasim-rehman/project-causalfade',
   },
+];
+
+export const CATALOG_PROJECTS: CatalogProject[] = [
+  ...FLAGSHIP_PROJECTS.map((project) => ({
+    id: project.id,
+    title: project.title,
+    blurb: project.blurb,
+    year: project.year,
+    tags: project.tags,
+    image: project.image,
+    category: 'flagship' as const,
+    live: project.live,
+    github: project.github,
+  })),
+  ...CLASSIC_PROJECTS.map((project) => ({
+    id: project.id,
+    title: project.title,
+    blurb: project.description,
+    year: project.year,
+    role: project.role,
+    tags: project.tags,
+    image: project.image,
+    category: 'classic' as const,
+    live: project.link.startsWith('https://github.com/') ? undefined : project.link,
+    github: project.github ?? (project.link.includes('github.com') ? project.link : undefined),
+  })),
 ];
 
 export const TIMELINE: TimelineItem[] = [
@@ -287,8 +279,7 @@ export const TIMELINE: TimelineItem[] = [
     title: 'Digital Content Creator',
     org: 'Aangan',
     dates: 'November 2025 – February 2026',
-    detail:
-      'Created digital content for Aangan’s public presence before moving into engineering roles.',
+    detail: 'Created digital content for Aangan’s public presence before moving into engineering roles.',
   },
 ];
 
@@ -378,8 +369,7 @@ export const OWN_REPO_FALLBACK: OwnRepoFallback[] = [
   },
   {
     name: 'project-causalfade',
-    description:
-      'Advanced statistics research on model quantization, causal reasoning, and AI agents.',
+    description: 'Advanced statistics research on model quantization, causal reasoning, and AI agents.',
     language: 'Python',
     html_url: 'https://github.com/mutasim-rehman/project-causalfade',
     homepage: null,
@@ -409,24 +399,21 @@ export const OWN_REPO_FALLBACK: OwnRepoFallback[] = [
   },
   {
     name: 'walle-t',
-    description:
-      'A financial application with stock market prediction and financial advisor chatbot.',
+    description: 'A financial application with stock market prediction and financial advisor chatbot.',
     language: 'JavaScript',
     html_url: 'https://github.com/mutasim-rehman/walle-t',
     homepage: 'https://walle-t.vercel.app',
   },
   {
     name: 'proposal-iq',
-    description:
-      'MVP for the CUST hackathon AI-powered bid and proposal response challenge.',
+    description: 'MVP for the CUST hackathon AI-powered bid and proposal response challenge.',
     language: 'Python',
     html_url: 'https://github.com/mutasim-rehman/proposal-iq',
     homepage: null,
   },
   {
     name: 'flood-prediction-project',
-    description:
-      'An end-to-end ML pipeline for flood risk prediction in Pakistan.',
+    description: 'An end-to-end ML pipeline for flood risk prediction in Pakistan.',
     language: 'Python',
     html_url: 'https://github.com/mutasim-rehman/flood-prediction-project',
     homepage: null,
@@ -441,8 +428,7 @@ export const OWN_REPO_FALLBACK: OwnRepoFallback[] = [
   },
   {
     name: 'project-221B',
-    description:
-      'RAG index of the Sherlock Holmes canon with character chatbots using ChromaDB and llama3.2.',
+    description: 'RAG index of the Sherlock Holmes canon with character chatbots using ChromaDB and llama3.2.',
     language: 'Python',
     html_url: 'https://github.com/mutasim-rehman/project-221B',
     homepage: 'https://project-221-b.vercel.app',
@@ -466,13 +452,18 @@ export const SKILLS = {
 };
 
 export const APP_META: Record<
-  'browser' | 'opensource' | 'research' | 'resume',
+  'browser' | 'projects' | 'opensource' | 'research' | 'resume' | 'recycle',
   { title: string; short: string; icon: string }
 > = {
   browser: {
-    title: 'Grand Bistro — mutasim-rehman',
-    short: 'Grand Bistro',
+    title: 'Internet Explorer — Grand Bistro',
+    short: 'Internet Explorer',
     icon: 'browser',
+  },
+  projects: {
+    title: 'Projects',
+    short: 'Projects',
+    icon: 'projects',
   },
   opensource: {
     title: 'Open Source Explorer',
@@ -489,4 +480,11 @@ export const APP_META: Record<
     short: 'Dossier',
     icon: 'resume',
   },
+  recycle: {
+    title: 'Recycle Bin',
+    short: 'Recycle Bin',
+    icon: 'recycle',
+  },
 };
+
+export const BISTRO_HOME = 'grandbistro://mutasim-rehman/home';

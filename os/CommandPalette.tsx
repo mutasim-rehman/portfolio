@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { APP_META } from '../data/content';
 import type { AppId } from '../types';
 
-const APPS: AppId[] = ['browser', 'opensource', 'research', 'resume'];
+const APPS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'recycle'];
 
 interface CommandPaletteProps {
   onOpen: (id: AppId) => void;

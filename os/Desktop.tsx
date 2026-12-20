@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { GrandBistro } from '../apps/GrandBistro';
 import { OpenSource } from '../apps/OpenSource';
+import { ProjectsApp } from '../apps/ProjectsApp';
+import { RecycleBin } from '../apps/RecycleBin';
 import { ResearchReader } from '../apps/ResearchReader';
 import { ResumeDossier } from '../apps/ResumeDossier';
+import { RetroBrowser } from '../apps/RetroBrowser';
 import { APP_META } from '../data/content';
 import type { AppId, WallpaperId } from '../types';
 import { AppIcon } from './AppIcon';
 import { CommandPalette } from './CommandPalette';
+import { OsBrowserProvider } from './OsBrowser';
 import { StartMenu } from './StartMenu';
 import { StickyNote } from './StickyNote';
 import { Taskbar } from './Taskbar';
 import { WindowFrame } from './WindowFrame';
 import { useWindowManager } from './useWindowManager';
 
-const ICONS: AppId[] = ['browser', 'opensource', 'research', 'resume'];
+const ICONS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume'];
 
 function formatClock(date: Date): string {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -21,11 +24,19 @@ function formatClock(date: Date): string {
 
 export function Desktop() {
   const wm = useWindowManager();
+  return (
+    <OsBrowserProvider onNeedBrowser={() => wm.openApp('browser')}>
+      <DesktopInner wm={wm} />
+    </OsBrowserProvider>
+  );
+}
+
+function DesktopInner({ wm }: { wm: ReturnType<typeof useWindowManager> }) {
   const [startOpen, setStartOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(true);
   const [notePos, setNotePos] = useState({ x: 0, y: 120 });
-  const [wallpaper, setWallpaper] = useState<WallpaperId>('hills');
+  const [wallpaper, setWallpaper] = useState<WallpaperId>('bliss');
   const [clock, setClock] = useState(() => formatClock(new Date()));
 
   useEffect(() => {
@@ -51,10 +62,12 @@ export function Desktop() {
 
   const appBody = useMemo(
     () => ({
-      browser: <GrandBistro />,
+      browser: <RetroBrowser />,
+      projects: <ProjectsApp />,
       opensource: <OpenSource />,
       research: <ResearchReader />,
       resume: <ResumeDossier />,
+      recycle: <RecycleBin />,
     }),
     [],
   );
@@ -66,23 +79,13 @@ export function Desktop() {
         if (startOpen) setStartOpen(false);
       }}
     >
-      <div className={`wallpaper ${wallpaper}`}>
-        {wallpaper !== 'cream' && (
-          <svg className="wallpaper-hills" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden>
-            <path
-              d="M0 220 C 180 140, 320 260, 520 180 C 740 90, 900 240, 1120 170 C 1260 126, 1360 190, 1440 160 L 1440 420 L 0 420 Z"
-              fill={wallpaper === 'night' ? '#1d4a32' : '#4f9a34'}
-            />
-            <path
-              d="M0 280 C 220 220, 380 320, 620 250 C 860 180, 1040 310, 1440 240 L 1440 420 L 0 420 Z"
-              fill={wallpaper === 'night' ? '#163824' : '#3d7d28'}
-            />
-          </svg>
-        )}
-      </div>
+      <div
+        className="wallpaper"
+        style={{ backgroundImage: `url(/assets/xp/${wallpaper}.jpg)` }}
+      />
 
       <div className="wallpaper-switch">
-        {(['hills', 'night', 'cream'] as WallpaperId[]).map((id) => (
+        {(['bliss', 'autumn', 'azul'] as WallpaperId[]).map((id) => (
           <button key={id} onClick={() => setWallpaper(id)}>
             {id}
           </button>
@@ -92,13 +95,20 @@ export function Desktop() {
       <nav className="desktop-icons" aria-label="Desktop shortcuts">
         {ICONS.map((id) => (
           <button key={id} className="desktop-icon" onDoubleClick={() => wm.openApp(id)} onClick={() => wm.openApp(id)}>
-            <span className={`icon-tile ${APP_META[id].icon}`}>
-              <AppIcon id={id} />
-            </span>
+            <AppIcon id={id} size={48} />
             <span>{APP_META[id].short}</span>
           </button>
         ))}
       </nav>
+
+      <button
+        className="desktop-icon recycle-icon"
+        onDoubleClick={() => wm.openApp('recycle')}
+        onClick={() => wm.openApp('recycle')}
+      >
+        <AppIcon id="recycle" size={48} />
+        <span>Recycle Bin</span>
+      </button>
 
       {noteOpen && (
         <StickyNote

@@ -1,8 +1,10 @@
 import { RESEARCH_PAPERS } from '../data/content';
+import { OsLink } from '../os/OsLink';
 
 export function ResearchReader() {
   return (
     <div className="paper">
+      <div className="paper-toolbar">WordPad · Research notes</div>
       <div className="kicker">Research Reader</div>
       <h2>Notes from the lab bench</h2>
       <p>
@@ -11,6 +13,7 @@ export function ResearchReader() {
       </p>
       {RESEARCH_PAPERS.map((paper) => (
         <article key={paper.id}>
+          <img src={paper.image} alt="" />
           <div className="kicker">{paper.kicker}</div>
           <h2>{paper.title}</h2>
           <p>{paper.summary}</p>
@@ -26,15 +29,11 @@ export function ResearchReader() {
           <p>
             {paper.live && (
               <>
-                <a href={paper.live} target="_blank" rel="noreferrer">
-                  Project site
-                </a>
+                <OsLink href={paper.live}>Project site</OsLink>
                 {' · '}
               </>
             )}
-            <a href={paper.github} target="_blank" rel="noreferrer">
-              Repository
-            </a>
+            <OsLink href={paper.github}>Repository</OsLink>
           </p>
         </article>
       ))}
