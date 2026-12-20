@@ -1,4 +1,5 @@
 import type {
+  AppId,
   CatalogProject,
   ClassicProject,
   FlagshipProject,
@@ -10,7 +11,7 @@ import type {
 
 export const PROFILE = {
   name: 'Mutasim ur Rehman',
-  shortName: 'Ari',
+  shortName: 'Mutasim',
   roleLine: 'CS student · builder · open-source contributor',
   school: 'FAST-NUCES Islamabad',
   degree: 'B.S. Computer Science, majoring in Data Science',
@@ -538,7 +539,7 @@ export const SKILLS = {
 };
 
 export const APP_META: Record<
-  'browser' | 'projects' | 'opensource' | 'research' | 'resume' | 'recycle',
+  AppId,
   { title: string; short: string; icon: string }
 > = {
   browser: {
@@ -571,14 +572,39 @@ export const APP_META: Record<
     short: 'Recycle Bin',
     icon: 'recycle',
   },
+  games: {
+    title: 'Games',
+    short: 'Games',
+    icon: 'games',
+  },
+  minesweeper: {
+    title: 'Minesweeper',
+    short: 'Minesweeper',
+    icon: 'minesweeper',
+  },
+  solitaire: {
+    title: 'Solitaire',
+    short: 'Solitaire',
+    icon: 'solitaire',
+  },
+  pinball: {
+    title: 'Space Cadet Pinball',
+    short: 'Pinball',
+    icon: 'pinball',
+  },
+  cakes: {
+    title: 'Purble Place — Comfy Cakes',
+    short: 'Comfy Cakes',
+    icon: 'cakes',
+  },
 };
 
 export const BISTRO_HOME = 'grandbistro://mutasim-rehman/home';
-export const PORTAL_HOME = 'portal://ari/home';
+export const PORTAL_HOME = 'portal://mutasim/home';
 
 export const RESEARCH_LIBRARY = {
   agere: {
-    paper: '/assets/research/agere-research-paper.pdf',
+    paper: 'https://github.com/mutasim-rehman/project-agere/blob/main/output/pdf/RESEARCH_PAPER.pdf',
     dataset: 'https://github.com/mutasim-rehman/project-agere/tree/main/dashboard_handoff',
     figures: [
       {
@@ -594,7 +620,7 @@ export const RESEARCH_LIBRARY = {
     documents: [
       { id: 'readme', label: 'README.md', href: 'https://github.com/mutasim-rehman/project-agere' },
       { id: 'method', label: 'METHODOLOGY.md', href: 'https://github.com/mutasim-rehman/project-agere/blob/main/METHODOLOGY.md' },
-      { id: 'paper', label: 'RESEARCH_PAPER.pdf', href: '/assets/research/agere-research-paper.pdf' },
+      { id: 'paper', label: 'RESEARCH_PAPER.pdf', href: 'https://github.com/mutasim-rehman/project-agere/blob/main/output/pdf/RESEARCH_PAPER.pdf' },
       { id: 'data', label: 'dashboard_handoff', href: 'https://github.com/mutasim-rehman/project-agere/tree/main/dashboard_handoff' },
     ],
     parameters: [
@@ -611,7 +637,7 @@ export const RESEARCH_LIBRARY = {
     ],
   },
   causalfade: {
-    paper: '/assets/research/causalfade-manuscript.pdf',
+    paper: 'https://github.com/mutasim-rehman/project-causalfade/blob/main/manuscript/manuscript.pdf',
     dataset: 'https://github.com/mutasim-rehman/project-causalfade/tree/main/experiments/cohort_029',
     figures: [
       {
@@ -627,7 +653,7 @@ export const RESEARCH_LIBRARY = {
     documents: [
       { id: 'readme', label: 'README.md', href: 'https://github.com/mutasim-rehman/project-causalfade' },
       { id: 'method', label: 'RESEARCH_METHODOLOGY.md', href: 'https://github.com/mutasim-rehman/project-causalfade/blob/main/docs/RESEARCH_METHODOLOGY.md' },
-      { id: 'paper', label: 'manuscript.pdf', href: '/assets/research/causalfade-manuscript.pdf' },
+      { id: 'paper', label: 'manuscript.pdf', href: 'https://github.com/mutasim-rehman/project-causalfade/blob/main/manuscript/manuscript.pdf' },
       { id: 'data', label: 'cohort_029', href: 'https://github.com/mutasim-rehman/project-causalfade/tree/main/experiments/cohort_029' },
     ],
     parameters: [

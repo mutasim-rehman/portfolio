@@ -53,7 +53,8 @@ export function OsBrowserProvider({
       const href = anchor.getAttribute('href');
       if (!href || href.startsWith('#')) return;
       event.preventDefault();
-      openUrl(href, { newTab: true });
+      const inBrowser = Boolean(anchor.closest('.browser-chrome'));
+      openUrl(href, { newTab: !inBrowser });
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);

@@ -1,5 +1,10 @@
 import { useState } from 'react';
+import { ComfyCakes } from '../apps/ComfyCakes';
+import { GamesLauncher } from '../apps/GamesLauncher';
+import { Minesweeper } from '../apps/Minesweeper';
 import { OpenSource } from '../apps/OpenSource';
+import { Pinball } from '../apps/Pinball';
+import { Solitaire } from '../apps/Solitaire';
 import { ProjectsApp } from '../apps/ProjectsApp';
 import { ResearchReader } from '../apps/ResearchReader';
 import { ResumeDossier } from '../apps/ResumeDossier';
@@ -10,7 +15,7 @@ import { AppIcon } from './AppIcon';
 import { OsBrowserProvider } from './OsBrowser';
 import { OsLink } from './OsLink';
 
-const APPS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume'];
+const APPS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'games'];
 
 export function MobileShell() {
   const [app, setApp] = useState<AppId>('browser');
@@ -30,6 +35,16 @@ export function MobileShell() {
           {app === 'opensource' && <OpenSource />}
           {app === 'research' && <ResearchReader />}
           {app === 'resume' && <ResumeDossier />}
+          {app === 'games' && <GamesLauncher onOpen={setApp} />}
+          {(app === 'minesweeper' || app === 'solitaire' || app === 'pinball' || app === 'cakes') && (
+            <button className="games-back" onClick={() => setApp('games')}>
+              Back to Games
+            </button>
+          )}
+          {app === 'minesweeper' && <Minesweeper />}
+          {app === 'solitaire' && <Solitaire />}
+          {app === 'pinball' && <Pinball />}
+          {app === 'cakes' && <ComfyCakes />}
         </main>
         <nav className="mobile-dock" aria-label="Apps">
           {APPS.map((id) => (

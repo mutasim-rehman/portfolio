@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BISTRO_HOME, PORTAL_HOME, PROFILE } from '../data/content';
-import { bistroPageFromUrl, classifyUrl, titleForUrl } from '../os/browserUrl';
+import { bistroPageFromUrl, classifyUrl, normalizeUrl, searchQueryFromUrl, titleForUrl } from '../os/browserUrl';
 import { useOsBrowser } from '../os/OsBrowser';
 import type { BrowserTab } from '../types';
 import { GitHubViewer } from './GitHubViewer';
 import { GrandBistro } from './GrandBistro';
 import { LaunchPage, MailPage } from './LaunchPage';
+import { LivePage } from './LivePage';
 import { PdfPane } from './PdfPane';
 import { PortalHome } from './PortalHome';
+import { SearchPage } from './SearchPage';
+import { YouTubePane } from './YouTubePane';
 
 function makeTab(url: string): BrowserTab {
   return {
@@ -27,6 +30,8 @@ export function RetroBrowser() {
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [frameKey, setFrameKey] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  const [reader, setReader] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 860);
   const [sideTab, setSideTab] = useState<'bookmarks' | 'history'>('bookmarks');
   const [visits, setVisits] = useState<string[]>([BISTRO_HOME]);
@@ -41,7 +46,9 @@ export function RetroBrowser() {
     setVisits((prev) => [url, ...prev.filter((item) => item !== url)].slice(0, 24));
   };
 
-  const navigate = (url: string, tabId = active.id, push = true) => {
+  const navigate = (raw: string, tabId = active.id, push = true) => {
+    const url = normalizeUrl(raw);
+    setStopped(false);
     setTabs((prev) =>
       prev.map((tab) => {
         if (tab.id !== tabId) return tab;
@@ -59,21 +66,23 @@ export function RetroBrowser() {
   useEffect(() => {
     if (!request || handledSeq.current === request.seq) return;
     handledSeq.current = request.seq;
+    const url = normalizeUrl(request.url);
+    setStopped(false);
     if (request.newTab) {
-      const existing = tabsRef.current.find((tab) => tab.url === request.url);
+      const existing = tabsRef.current.find((tab) => tab.url === url);
       if (existing) {
         setActiveId(existing.id);
         setAddress(existing.url);
       } else {
-        const tab = makeTab(request.url);
-        setTabs((prev) => (prev.some((item) => item.url === request.url) ? prev : [...prev, tab]));
+        const tab = makeTab(url);
+        setTabs((prev) => (prev.some((item) => item.url === url) ? prev : [...prev, tab]));
         setActiveId(tab.id);
-        setAddress(request.url);
+        setAddress(url);
       }
     } else {
-      navigate(request.url);
+      navigate(url);
     }
-    remember(request.url);
+    remember(url);
     setLoading(true);
     setProgress(12);
   }, [request?.seq]);
@@ -90,7 +99,7 @@ export function RetroBrowser() {
     const done = window.setTimeout(() => {
       setLoading(false);
       setProgress(100);
-    }, kind === 'iframe' || kind === 'pdf' ? 8000 : 700);
+    }, kind === 'web' || kind === 'pdf' || kind === 'youtube' ? 12000 : 4000);
     return () => {
       window.clearInterval(tick);
       window.clearTimeout(done);
@@ -106,6 +115,7 @@ export function RetroBrowser() {
     if (active.index === 0) return;
     const index = active.index - 1;
     const url = active.history[index];
+    setStopped(false);
     setTabs((prev) =>
       prev.map((tab) => (tab.id === active.id ? { ...tab, index, url, title: titleForUrl(url) } : tab)),
     );
@@ -117,6 +127,7 @@ export function RetroBrowser() {
     if (active.index >= active.history.length - 1) return;
     const index = active.index + 1;
     const url = active.history[index];
+    setStopped(false);
     setTabs((prev) =>
       prev.map((tab) => (tab.id === active.id ? { ...tab, index, url, title: titleForUrl(url) } : tab)),
     );
@@ -126,11 +137,11 @@ export function RetroBrowser() {
 
   const bookmarks = useMemo(
     () => [
-      { label: 'Ari Portal', url: PORTAL_HOME },
+      { label: 'Mutasim Portal', url: PORTAL_HOME },
       { label: 'Grand Bistro', url: BISTRO_HOME },
-      { label: 'About', url: 'grandbistro://mutasim-rehman/about' },
-      { label: 'Specials', url: 'grandbistro://mutasim-rehman/specials' },
       { label: 'GitHub', url: PROFILE.github },
+      { label: 'YouTube sample', url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' },
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Main_Page' },
       { label: 'FDC', url: PROFILE.fdc },
     ],
     [],
@@ -175,6 +186,7 @@ export function RetroBrowser() {
         </button>
         <button
           onClick={() => {
+            setStopped(false);
             setFrameKey((value) => value + 1);
             setLoading(true);
             setProgress(12);
@@ -183,11 +195,23 @@ export function RetroBrowser() {
           <img src="/assets/xp/refresh.png" alt="" />
           Refresh
         </button>
+        <button
+          onClick={() => {
+            setStopped(true);
+            setLoading(false);
+            setProgress(0);
+          }}
+        >
+          Stop
+        </button>
         <button onClick={() => navigate(PORTAL_HOME)}>
           <img src="/assets/xp/home.png" alt="" />
           Home
         </button>
         <button onClick={() => setSidebarOpen((open) => !open)}>{sidebarOpen ? 'Hide panel' : 'Bookmarks'}</button>
+        <button className={reader ? 'active' : ''} onClick={() => setReader((value) => !value)}>
+          Reader
+        </button>
         <input
           className="address-bar"
           value={address}
@@ -226,30 +250,27 @@ export function RetroBrowser() {
         )}
         <div className="browser-page">
           <div className="browser-stage">
-            {kind === 'portal' && <PortalHome />}
-            {kind === 'bistro' && <GrandBistro page={bistroPageFromUrl(active.url)} />}
-            {kind === 'github' && <GitHubViewer url={active.url} onReady={finishLoad} />}
-            {kind === 'pdf' && <PdfPane url={active.url} />}
-            {kind === 'blocked' && <LaunchPage url={active.url} />}
-            {kind === 'mail' && <MailPage url={active.url} />}
-            {kind === 'iframe' && (
-              <iframe
-                key={`${active.url}-${frameKey}`}
-                className="ie-frame"
-                title={active.title}
-                src={active.url}
-                onLoad={finishLoad}
-              />
+            {stopped && <div className="live-note">Stopped.</div>}
+            {!stopped && kind === 'portal' && <PortalHome />}
+            {!stopped && kind === 'bistro' && <GrandBistro page={bistroPageFromUrl(active.url)} />}
+            {!stopped && kind === 'github' && <GitHubViewer url={active.url} onReady={finishLoad} />}
+            {!stopped && kind === 'youtube' && <YouTubePane url={active.url} onReady={finishLoad} />}
+            {!stopped && kind === 'search' && <SearchPage query={searchQueryFromUrl(active.url)} onReady={finishLoad} />}
+            {!stopped && kind === 'pdf' && <PdfPane url={active.url} />}
+            {!stopped && kind === 'blocked' && <LaunchPage url={active.url} />}
+            {!stopped && kind === 'mail' && <MailPage url={active.url} />}
+            {!stopped && kind === 'web' && (
+              <LivePage url={active.url} frameKey={frameKey} reader={reader} onReady={finishLoad} />
             )}
           </div>
-          {kind === 'iframe' && loading && <div className="ie-frame-wait">Opening {active.title}…</div>}
+          {kind === 'web' && loading && !stopped && <div className="ie-frame-wait">Opening {active.title}…</div>}
         </div>
       </div>
       <div className="ie-status">
         <span className="ie-progress" aria-hidden="true">
-          <i style={{ width: `${loading ? progress : 100}%` }} />
+          <i style={{ width: `${loading ? progress : stopped ? 0 : 100}%` }} />
         </span>
-        <span>{loading ? `Loading ${progress}% · ${active.url}` : `Done · ${active.url}`}</span>
+        <span>{stopped ? 'Stopped' : loading ? `Loading ${progress}% · ${active.url}` : `Done · ${active.url}`}</span>
       </div>
     </div>
   );

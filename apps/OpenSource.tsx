@@ -48,7 +48,7 @@ export function OpenSource() {
 
   return (
     <div className="term">
-      <div>ari@workstation:~$ gh explore {PROFILE.githubUser}</div>
+      <div>mutasim@workstation:~$ gh explore {PROFILE.githubUser}</div>
       <div>developer terminal · click a repository to open it in Internet Navigator</div>
       <p>
         Public open-source trail for <OsLink href={PROFILE.github}>github.com/{PROFILE.githubUser}</OsLink>.

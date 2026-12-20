@@ -32,7 +32,7 @@ export function StickyNote({ x, y, onMove, onClose }: StickyNoteProps) {
       <button className="sticky-close" onClick={onClose} aria-label="Dismiss note">
         ×
       </button>
-      <h3>A note from Ari</h3>
+      <h3>A note from Mutasim</h3>
       <p>
         Welcome in. Grand Bistro is already open in Internet Navigator. Projects, Open Source,
         Research, and Resume live on the desktop. Links stay inside this PC. Press Ctrl+K for

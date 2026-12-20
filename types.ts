@@ -1,4 +1,15 @@
-export type AppId = 'browser' | 'projects' | 'opensource' | 'research' | 'resume' | 'recycle';
+export type AppId =
+  | 'browser'
+  | 'projects'
+  | 'opensource'
+  | 'research'
+  | 'resume'
+  | 'recycle'
+  | 'games'
+  | 'minesweeper'
+  | 'solitaire'
+  | 'pinball'
+  | 'cakes';
 
 export type BistroPage = 'home' | 'about' | 'specials';
 

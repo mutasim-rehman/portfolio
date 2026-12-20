@@ -6,15 +6,15 @@ export function PortalHome() {
     <div className="portal">
       <header className="portal-mast">
         <div>
-          <div className="portal-kicker">Ari Navigator · 2004</div>
-          <h1>Ari Portal</h1>
+          <div className="portal-kicker">Mutasim Navigator · 2004</div>
+          <h1>Mutasim Portal</h1>
           <p>A start page for this computer. Grand Bistro is the featured site.</p>
         </div>
         <OsLink className="portal-feature" href="grandbistro://mutasim-rehman/home">
           <img src="/assets/diner/exterior.jpg" alt="" />
           <span>
             <strong>Grand Bistro</strong>
-            Ari&apos;s kitchen of ideas, Islamabad
+            Mutasim&apos;s kitchen of ideas, Islamabad
           </span>
         </OsLink>
       </header>
@@ -27,6 +27,8 @@ export function PortalHome() {
           <OsLink href="grandbistro://mutasim-rehman/specials">Today&apos;s specials</OsLink>
           <OsLink href={PROFILE.github}>GitHub profile</OsLink>
           <OsLink href={PROFILE.fdc}>FAST Developers Club</OsLink>
+          <OsLink href="https://www.youtube.com/watch?v=jNQXAC9IVRw">YouTube sample</OsLink>
+          <OsLink href="https://en.wikipedia.org/wiki/Main_Page">Wikipedia</OsLink>
         </section>
         <section>
           <h2>Installed software</h2>

@@ -4,7 +4,12 @@ import { ProjectsApp } from '../apps/ProjectsApp';
 import { RecycleBin } from '../apps/RecycleBin';
 import { ResearchReader } from '../apps/ResearchReader';
 import { ResumeDossier } from '../apps/ResumeDossier';
+import { ComfyCakes } from '../apps/ComfyCakes';
+import { GamesLauncher } from '../apps/GamesLauncher';
+import { Minesweeper } from '../apps/Minesweeper';
+import { Pinball } from '../apps/Pinball';
 import { RetroBrowser } from '../apps/RetroBrowser';
+import { Solitaire } from '../apps/Solitaire';
 import { APP_META } from '../data/content';
 import type { AppId, WallpaperId } from '../types';
 import { AppIcon } from './AppIcon';
@@ -16,7 +21,7 @@ import { Taskbar } from './Taskbar';
 import { WindowFrame } from './WindowFrame';
 import { useWindowManager } from './useWindowManager';
 
-const ICONS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume'];
+const ICONS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'games'];
 
 function formatClock(date: Date): string {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -68,8 +73,13 @@ function DesktopInner({ wm }: { wm: ReturnType<typeof useWindowManager> }) {
       research: <ResearchReader />,
       resume: <ResumeDossier />,
       recycle: <RecycleBin />,
+      games: <GamesLauncher onOpen={wm.openApp} />,
+      minesweeper: <Minesweeper />,
+      solitaire: <Solitaire />,
+      pinball: <Pinball />,
+      cakes: <ComfyCakes />,
     }),
-    [],
+    [wm.openApp],
   );
 
   return (

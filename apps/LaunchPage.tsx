@@ -53,7 +53,7 @@ export function MailPage({ url }: { url: string }) {
     <div className="launch-page">
       <div className="launch-card">
         <div className="launch-kicker">Outlook Express</div>
-        <h2>Write to Ari</h2>
+        <h2>Write to Mutasim</h2>
         <p>The PC can hand this letter to your mail program if you want to leave the desktop.</p>
         <p className="launch-url">{address}</p>
         <a className="ie-btn" href={`mailto:${address}`} data-external="true">

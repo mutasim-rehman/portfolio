@@ -20,7 +20,8 @@ export function OsLink({
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        openUrl(href);
+        const inBrowser = Boolean((event.currentTarget as HTMLElement).closest('.browser-chrome'));
+        openUrl(href, { newTab: !inBrowser });
         onNavigate?.();
       }}
     >

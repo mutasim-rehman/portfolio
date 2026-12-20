@@ -2,7 +2,19 @@ import { useCallback, useMemo, useState } from 'react';
 import { APP_META } from '../data/content';
 import type { AppId, WindowState } from '../types';
 
-const APP_IDS: AppId[] = ['browser', 'projects', 'opensource', 'research', 'resume', 'recycle'];
+const APP_IDS: AppId[] = [
+  'browser',
+  'projects',
+  'opensource',
+  'research',
+  'resume',
+  'recycle',
+  'games',
+  'minesweeper',
+  'solitaire',
+  'pinball',
+  'cakes',
+];
 
 const DEFAULTS: Record<AppId, Pick<WindowState, 'x' | 'y' | 'w' | 'h'>> = {
   browser: { x: 108, y: 24, w: 1040, h: 660 },
@@ -11,6 +23,11 @@ const DEFAULTS: Record<AppId, Pick<WindowState, 'x' | 'y' | 'w' | 'h'>> = {
   research: { x: 120, y: 40, w: 1040, h: 640 },
   resume: { x: 180, y: 32, w: 920, h: 660 },
   recycle: { x: 320, y: 120, w: 480, h: 320 },
+  games: { x: 200, y: 50, w: 560, h: 500 },
+  minesweeper: { x: 220, y: 40, w: 560, h: 560 },
+  solitaire: { x: 160, y: 40, w: 760, h: 580 },
+  pinball: { x: 280, y: 24, w: 420, h: 700 },
+  cakes: { x: 220, y: 28, w: 580, h: 660 },
 };
 
 function clampWindow(win: WindowState, vw: number, vh: number): WindowState {
