@@ -26,8 +26,8 @@ const DEFAULTS: Record<AppId, Pick<WindowState, 'x' | 'y' | 'w' | 'h'>> = {
   games: { x: 200, y: 50, w: 560, h: 500 },
   minesweeper: { x: 280, y: 48, w: 280, h: 400 },
   solitaire: { x: 80, y: 28, w: 900, h: 640 },
-  pinball: { x: 160, y: 12, w: 740, h: 780 },
-  cakes: { x: 180, y: 24, w: 680, h: 620 },
+  pinball: { x: 160, y: 12, w: 890, h: 690 },
+  cakes: { x: 180, y: 24, w: 920, h: 655 },
 };
 
 function clampWindow(win: WindowState, vw: number, vh: number): WindowState {

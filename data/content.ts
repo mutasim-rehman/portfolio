@@ -534,6 +534,30 @@ export const CATALOG_PROJECTS: CatalogProject[] = [
   },
 ];
 
+/**
+ * How big each project looks in Internet Navigator, in the order shown.
+ * Move an id between lists to resize it, or within a list to reorder it. Anything not listed is small.
+ */
+const PROJECT_SIZES = {
+  lead: ['git-city'],
+  large: ['jarvis', 'cosmos-engines'],
+  medium: ['rubiks-cube-solver', 'neuroview-ai', 'project-dayfold', 'walle-t', 'proposal-iq', 'framecraft-skill'],
+};
+
+function projectById(id: string): CatalogProject {
+  const project = CATALOG_PROJECTS.find((item) => item.id === id);
+  if (!project) throw new Error(`Unknown project ${id} in PROJECT_SIZES`);
+  return project;
+}
+
+const SIZED_IDS = Object.values(PROJECT_SIZES).flat();
+export const PROJECTS_BY_SIZE = {
+  lead: PROJECT_SIZES.lead.map(projectById),
+  large: PROJECT_SIZES.large.map(projectById),
+  medium: PROJECT_SIZES.medium.map(projectById),
+  small: CATALOG_PROJECTS.filter((project) => !SIZED_IDS.includes(project.id)),
+};
+
 export const FLAGSHIP_PROJECTS: FlagshipProject[] = FEATURED_IDS.map((id) => {
   const project = CATALOG_PROJECTS.find((item) => item.id === id);
   if (!project?.github) throw new Error(`Missing featured project ${id}`);
@@ -960,8 +984,8 @@ export const APP_META: Record<
     icon: 'minesweeper',
   },
   solitaire: {
-    title: 'Solitaire',
-    short: 'Solitaire',
+    title: 'Spider Solitaire',
+    short: 'Spider Solitaire',
     icon: 'solitaire',
   },
   pinball: {

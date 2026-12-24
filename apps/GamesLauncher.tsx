@@ -3,9 +3,9 @@ import { AppIcon } from '../os/AppIcon';
 
 const GAMES: { id: AppId; title: string; blurb: string }[] = [
   { id: 'minesweeper', title: 'Minesweeper', blurb: 'Clear the field. Right-click to flag a mine.' },
-  { id: 'solitaire', title: 'Solitaire', blurb: 'Spider Solitaire on green felt. Build suited runs from king to ace.' },
-  { id: 'pinball', title: 'Space Cadet Pinball', blurb: 'Launch the ball, work the flippers, and chase a high score.' },
-  { id: 'cakes', title: 'Comfy Cakes', blurb: 'Match each cake order: pan, batter, icing, and topping.' },
+  { id: 'solitaire', title: 'Spider Solitaire', blurb: 'Drag cards into runs from king down to ace.' },
+  { id: 'pinball', title: 'Space Cadet Pinball', blurb: 'Launch the ball, shoot the ramp for missions, and climb the ranks.' },
+  { id: 'cakes', title: 'Comfy Cakes', blurb: 'Copy each cake on the screen: pan, batter, filling, icing, and topping.' },
 ];
 
 export function GamesLauncher({ onOpen }: { onOpen: (id: AppId) => void }) {

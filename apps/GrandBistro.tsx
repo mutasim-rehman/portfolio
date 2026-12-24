@@ -1,8 +1,8 @@
-import { CATALOG_PROJECTS, FLAGSHIP_PROJECTS, PROFILE, RESEARCH_PAPERS, SKILLS } from '../data/content';
+import { PROFILE, PROJECTS_BY_SIZE, RESEARCH_PAPERS, SKILLS } from '../data/content';
 import { OsLink } from '../os/OsLink';
-import type { BistroPage } from '../types';
+import type { BistroPage, CatalogProject } from '../types';
 
-const FEATURED = FLAGSHIP_PROJECTS.slice(0, 3);
+const FEATURED = [...PROJECTS_BY_SIZE.lead, ...PROJECTS_BY_SIZE.large].slice(0, 3);
 
 function Ribbon({ children }: { children: string }) {
   return (
@@ -22,6 +22,22 @@ function Leader({ label, value }: { label: string; value: string }) {
       <strong>{value}</strong>
     </div>
   );
+}
+
+function Plates({ size }: { size: keyof typeof PROJECTS_BY_SIZE }) {
+  return PROJECTS_BY_SIZE[size].map((project: CatalogProject) => (
+    <article className={`diner-plate ${size}`} key={project.id}>
+      <img src={project.image} alt={`${project.title} cover`} loading="lazy" />
+      <div>
+        <Leader label={project.title} value={project.year} />
+        <p>{project.blurb}</p>
+        <div className="diner-item-links">
+          {project.live && <OsLink href={project.live}>Live demo</OsLink>}
+          {project.github && <OsLink href={project.github}>GitHub recipe</OsLink>}
+        </div>
+      </div>
+    </article>
+  ));
 }
 
 export function GrandBistro({ page }: { page: BistroPage }) {
@@ -95,7 +111,7 @@ export function GrandBistro({ page }: { page: BistroPage }) {
               <article className="diner-card" key={project.id}>
                 <img src={project.image} alt={`${project.title} cover`} />
                 <h3>{project.title}</h3>
-                <OsLink href={project.live ?? project.github}>Taste this plate</OsLink>
+                <OsLink href={project.live ?? project.github ?? PROFILE.github}>Taste this plate</OsLink>
               </article>
             ))}
           </section>
@@ -146,34 +162,16 @@ export function GrandBistro({ page }: { page: BistroPage }) {
               </div>
 
               <Ribbon>FLAGSHIP PLATES</Ribbon>
-              {CATALOG_PROJECTS.filter((project) => project.category === 'flagship').map((project) => (
-                <article className="diner-menu-item" key={project.id}>
-                  <img src={project.image} alt={`${project.title} cover`} />
-                  <div>
-                    <Leader label={project.title} value={project.year} />
-                    <p>{project.blurb}</p>
-                    <div className="diner-item-links">
-                      {project.live && <OsLink href={project.live}>Live demo</OsLink>}
-                      {project.github && <OsLink href={project.github}>GitHub recipe</OsLink>}
-                    </div>
-                  </div>
-                </article>
-              ))}
+              <div className="diner-plate-grid">
+                <Plates size="lead" />
+                <Plates size="large" />
+                <Plates size="medium" />
+              </div>
 
               <Ribbon>CLASSICS FROM THE ARCHIVE</Ribbon>
-              {CATALOG_PROJECTS.filter((project) => project.category === 'classic').map((project) => (
-                <article className="diner-menu-item" key={project.id}>
-                  <img src={project.image} alt={`${project.title} cover`} />
-                  <div>
-                    <Leader label={project.title} value={project.year} />
-                    <p>{project.blurb}</p>
-                    <div className="diner-item-links">
-                      {project.live && <OsLink href={project.live}>Live demo</OsLink>}
-                      {project.github && <OsLink href={project.github}>GitHub recipe</OsLink>}
-                    </div>
-                  </div>
-                </article>
-              ))}
+              <div className="diner-plate-grid">
+                <Plates size="small" />
+              </div>
 
               <Ribbon>RESEARCH SPECIALS</Ribbon>
               {RESEARCH_PAPERS.map((paper) => (
