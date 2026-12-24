@@ -2,6 +2,12 @@ import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { AppId, WindowState } from '../types';
 import { AppIcon } from './AppIcon';
+import { WindowActiveContext } from './windowActive';
+
+/** Games that bring their own menus, like the originals. */
+const OWN_MENUS: AppId[] = ['minesweeper', 'solitaire', 'pinball', 'cakes'];
+/** Windows that hug their content and can't be resized. */
+const FIXED_SIZE: AppId[] = ['minesweeper'];
 
 interface WindowFrameProps {
   win: WindowState;
@@ -30,7 +36,10 @@ export function WindowFrame({
   const resizing = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
 
-  if (!win.open || win.minimized) return null;
+  if (!win.open) return null;
+
+  const ownMenus = OWN_MENUS.includes(win.id);
+  const fixed = FIXED_SIZE.includes(win.id);
 
   const onTitlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('button')) return;
@@ -54,13 +63,17 @@ export function WindowFrame({
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const style = win.maximized
+  const place = win.maximized
     ? { left: 0, top: 0, width: '100%', height: 'calc(100% - var(--taskbar-h))', zIndex: win.z }
-    : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z };
+    : fixed
+      ? { left: win.x, top: win.y, zIndex: win.z }
+      : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z };
+  // Minimized windows stay mounted, so a game or a page is still there when you come back.
+  const style = win.minimized ? { ...place, display: 'none' } : place;
 
   return (
     <motion.section
-      className={`xp-window${active ? '' : ' inactive'}`}
+      className={`xp-window${active ? '' : ' inactive'}${fixed ? ' fixed' : ''}`}
       style={style}
       initial={{ opacity: 0, scale: 0.96, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -76,7 +89,9 @@ export function WindowFrame({
         onPointerUp={() => {
           drag.current = null;
         }}
-        onDoubleClick={() => onToggleMax(win.id)}
+        onDoubleClick={() => {
+          if (!fixed) onToggleMax(win.id);
+        }}
       >
         <AppIcon id={win.id} size={14} />
         <div className="xp-title">{win.title}</div>
@@ -84,7 +99,12 @@ export function WindowFrame({
           <button className="xp-btn min" aria-label="Minimize" onClick={() => onMinimize(win.id)}>
             _
           </button>
-          <button className="xp-btn max" aria-label="Maximize" onClick={() => onToggleMax(win.id)}>
+          <button
+            className="xp-btn max"
+            aria-label="Maximize"
+            disabled={fixed}
+            onClick={() => onToggleMax(win.id)}
+          >
             □
           </button>
           <button className="xp-btn close" aria-label="Close" onClick={() => onClose(win.id)}>
@@ -92,6 +112,7 @@ export function WindowFrame({
           </button>
         </div>
       </div>
+      {!ownMenus && (
       <div className="xp-menubar" onMouseLeave={() => setMenu(null)}>
         {['File', 'Edit', 'View', 'Help'].map((label) => (
           <div className="xp-menu" key={label}>
@@ -121,9 +142,12 @@ export function WindowFrame({
           </div>
         ))}
       </div>
-      <div className="xp-body">{children}</div>
-      <div className="xp-statusbar">Ready</div>
-      {!win.maximized && (
+      )}
+      <div className="xp-body">
+        <WindowActiveContext.Provider value={active && !win.minimized}>{children}</WindowActiveContext.Provider>
+      </div>
+      {!ownMenus && <div className="xp-statusbar">Ready</div>}
+      {!win.maximized && !fixed && (
         <div
           className="xp-resize"
           onPointerDown={onResizePointerDown}

@@ -1,342 +1,355 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
+import { useIsMobile } from '../os/useIsMobile';
+import { isTypingTarget, useWindowActive } from '../os/windowActive';
+import { GameDialog, GameMenuBar } from './gameUi';
+import {
+  Digit,
+  FaceSprite,
+  FlagSprite,
+  Led,
+  MineSprite,
+  QuestionSprite,
+  WrongFlagSprite,
+  type Face,
+} from './mineSprites';
 
 type Level = 'beginner' | 'intermediate' | 'expert';
-type Face = 'smile' | 'oh' | 'cool' | 'dead';
+type Mark = 'none' | 'flag' | 'question';
+type Status = 'ready' | 'playing' | 'won' | 'lost';
+type BestTimes = Record<Level, number>;
 
-const LEVELS: Record<Level, { rows: number; cols: number; mines: number }> = {
-  beginner: { rows: 9, cols: 9, mines: 10 },
-  intermediate: { rows: 16, cols: 16, mines: 40 },
-  expert: { rows: 16, cols: 30, mines: 99 },
+const LEVELS: Record<Level, { label: string; rows: number; cols: number; mines: number }> = {
+  beginner: { label: 'Beginner', rows: 9, cols: 9, mines: 10 },
+  intermediate: { label: 'Intermediate', rows: 16, cols: 16, mines: 40 },
+  expert: { label: 'Expert', rows: 16, cols: 30, mines: 99 },
 };
+const LEVEL_IDS = Object.keys(LEVELS) as Level[];
+const LONG_PRESS_MS = 350;
 
 interface Cell {
   mine: boolean;
   open: boolean;
-  flag: boolean;
+  mark: Mark;
   near: number;
 }
 
-const NUMBER_CLASS = ['', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8'];
-
-function emptyBoard(rows: number, cols: number): Cell[][] {
+function emptyBoard(level: Level): Cell[][] {
+  const { rows, cols } = LEVELS[level];
   return Array.from({ length: rows }, () =>
-    Array.from({ length: cols }, () => ({ mine: false, open: false, flag: false, near: 0 })),
+    Array.from({ length: cols }, () => ({ mine: false, open: false, mark: 'none' as Mark, near: 0 })),
   );
 }
 
-function neighbors(rows: number, cols: number, r: number, c: number) {
+function neighbors(board: Cell[][], r: number, c: number) {
   const list: [number, number][] = [];
-  for (let dr = -1; dr <= 1; dr += 1) {
-    for (let dc = -1; dc <= 1; dc += 1) {
-      if (dr === 0 && dc === 0) continue;
-      const nr = r + dr;
-      const nc = c + dc;
-      if (nr >= 0 && nc >= 0 && nr < rows && nc < cols) list.push([nr, nc]);
+  for (let nr = r - 1; nr <= r + 1; nr += 1) {
+    for (let nc = c - 1; nc <= c + 1; nc += 1) {
+      if ((nr !== r || nc !== c) && board[nr]?.[nc]) list.push([nr, nc]);
     }
   }
   return list;
 }
 
 function plant(board: Cell[][], mines: number, safeR: number, safeC: number) {
-  const rows = board.length;
-  const cols = board[0].length;
   let placed = 0;
   while (placed < mines) {
-    const r = Math.floor(Math.random() * rows);
-    const c = Math.floor(Math.random() * cols);
+    const r = Math.floor(Math.random() * board.length);
+    const c = Math.floor(Math.random() * board[0].length);
     if (board[r][c].mine || (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1)) continue;
     board[r][c].mine = true;
     placed += 1;
   }
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      board[r][c].near = neighbors(rows, cols, r, c).filter(([nr, nc]) => board[nr][nc].mine).length;
-    }
+  board.forEach((row, r) =>
+    row.forEach((cell, c) => {
+      cell.near = neighbors(board, r, c).filter(([nr, nc]) => board[nr][nc].mine).length;
+    }),
+  );
+}
+
+/** Opens a square, and spreads through empty ones. Returns true if it hit a mine. */
+function openFrom(board: Cell[][], r: number, c: number) {
+  const stack: [number, number][] = [[r, c]];
+  while (stack.length) {
+    const [cr, cc] = stack.pop()!;
+    const cell = board[cr][cc];
+    if (cell.open || cell.mark === 'flag') continue;
+    cell.open = true;
+    if (cell.mine) return true;
+    if (cell.near === 0) stack.push(...neighbors(board, cr, cc));
+  }
+  return false;
+}
+
+const BEST_KEY = 'minesweeper-best-times';
+const NO_TIMES: BestTimes = { beginner: 999, intermediate: 999, expert: 999 };
+
+function loadBest(): BestTimes {
+  try {
+    return { ...NO_TIMES, ...JSON.parse(window.localStorage.getItem(BEST_KEY) ?? '{}') };
+  } catch {
+    return NO_TIMES;
   }
 }
 
-function ledText(value: number) {
-  const clamped = Math.max(-99, Math.min(999, value));
-  if (clamped < 0) return `-${String(Math.abs(clamped)).padStart(2, '0')}`;
-  return String(clamped).padStart(3, '0');
+function saveBest(times: BestTimes) {
+  try {
+    window.localStorage.setItem(BEST_KEY, JSON.stringify(times));
+  } catch {
+    // Private windows can block storage. The game still works without it.
+  }
 }
 
-const WINDOW_SIZE: Record<Level, { w: number; h: number }> = {
-  beginner: { w: 280, h: 400 },
-  intermediate: { w: 360, h: 470 },
-  expert: { w: 560, h: 470 },
-};
-
-export function Minesweeper({ onLevel }: { onLevel?: (size: { w: number; h: number }) => void }) {
+export function Minesweeper({ onExit }: { onExit?: () => void }) {
+  const mobile = useIsMobile();
+  const active = useWindowActive();
   const [level, setLevel] = useState<Level>('beginner');
-  const spec = LEVELS[level];
-  const [board, setBoard] = useState(() => emptyBoard(spec.rows, spec.cols));
-  const [started, setStarted] = useState(false);
-  const [dead, setDead] = useState(false);
-  const [won, setWon] = useState(false);
+  const [board, setBoard] = useState(() => emptyBoard('beginner'));
+  const [status, setStatus] = useState<Status>('ready');
   const [seconds, setSeconds] = useState(0);
   const [pressed, setPressed] = useState(false);
   const [boom, setBoom] = useState<string | null>(null);
-  const [menu, setMenu] = useState<'game' | 'options' | 'help' | null>(null);
-  const [help, setHelp] = useState(false);
+  const [marks, setMarks] = useState(true);
+  const [large, setLarge] = useState(mobile);
+  const [best, setBest] = useState(loadBest);
+  const [dialog, setDialog] = useState<'help' | 'best' | null>(null);
+  const hold = useRef<number | undefined>(undefined);
+  const touch = useRef(false);
+  const skipClick = useRef(false);
+
+  const over = status === 'won' || status === 'lost';
 
   const reset = (next = level) => {
-    const size = LEVELS[next];
-    onLevel?.(WINDOW_SIZE[next]);
     setLevel(next);
-    setBoard(emptyBoard(size.rows, size.cols));
-    setStarted(false);
-    setDead(false);
-    setWon(false);
+    setBoard(emptyBoard(next));
+    setStatus('ready');
     setSeconds(0);
     setBoom(null);
-    setMenu(null);
   };
 
   useEffect(() => {
-    if (!started || dead || won) return;
+    if (status !== 'playing') return;
     const timer = window.setInterval(() => setSeconds((value) => Math.min(999, value + 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [started, dead, won]);
+  }, [status]);
 
-  const flags = useMemo(() => board.flat().filter((cell) => cell.flag).length, [board]);
-  const face: Face = dead ? 'dead' : won ? 'cool' : pressed ? 'oh' : 'smile';
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'F2' || isTypingTarget(event.target)) return;
+      event.preventDefault();
+      reset();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
-  const reveal = (r: number, c: number) => {
-    if (dead || won) return;
-    setBoard((prev) => {
-      const next = prev.map((row) => row.map((cell) => ({ ...cell })));
-      if (!started) plant(next, spec.mines, r, c);
-      const cell = next[r][c];
-      if (cell.flag || cell.open) return prev;
-      if (cell.mine) {
-        next.forEach((row) =>
-          row.forEach((item) => {
-            if (item.mine) item.open = true;
-          }),
-        );
-        setDead(true);
-        setStarted(true);
-        setBoom(`${r}-${c}`);
-        return next;
-      }
-      const stack: [number, number][] = [[r, c]];
-      while (stack.length) {
-        const [cr, cc] = stack.pop()!;
-        const current = next[cr][cc];
-        if (current.open || current.flag) continue;
-        current.open = true;
-        if (current.near === 0) {
-          neighbors(spec.rows, spec.cols, cr, cc).forEach((pair) => stack.push(pair));
-        }
-      }
-      const cleared = next.flat().every((item) => item.mine || item.open);
-      if (cleared) {
-        setWon(true);
-        next.forEach((row) =>
-          row.forEach((item) => {
-            if (item.mine) item.flag = true;
-          }),
-        );
-      }
-      setStarted(true);
-      return next;
+  useEffect(() => () => window.clearTimeout(hold.current), []);
+
+  const flags = useMemo(() => board.flat().filter((cell) => cell.mark === 'flag').length, [board]);
+  const face: Face = status === 'lost' ? 'dead' : status === 'won' ? 'cool' : pressed ? 'oh' : 'smile';
+
+  const open = (targets: [number, number][]) => {
+    if (over) return;
+    const next = board.map((row) => row.map((cell) => ({ ...cell })));
+    if (status === 'ready') {
+      plant(next, LEVELS[level].mines, ...targets[0]);
+      setSeconds(1);
+    }
+    let hit: string | null = null;
+    targets.forEach(([r, c]) => {
+      if (openFrom(next, r, c) && !hit) hit = `${r}-${c}`;
     });
+    if (hit) {
+      setBoom(hit);
+      setStatus('lost');
+    } else if (next.flat().every((cell) => cell.mine || cell.open)) {
+      next.flat().forEach((cell) => {
+        if (cell.mine) cell.mark = 'flag';
+      });
+      setStatus('won');
+      const time = Math.max(1, seconds);
+      if (time < best[level]) {
+        const times = { ...best, [level]: time };
+        setBest(times);
+        saveBest(times);
+        setDialog('best');
+      }
+    } else {
+      setStatus('playing');
+    }
+    setBoard(next);
   };
 
-  const flag = (r: number, c: number) => {
-    if (dead || won || board[r][c].open) return;
+  const click = (r: number, c: number) => {
+    if (skipClick.current) {
+      skipClick.current = false;
+      return;
+    }
+    const cell = board[r][c];
+    if (cell.open) {
+      if (touch.current) chord(r, c);
+    } else if (cell.mark !== 'flag') {
+      open([[r, c]]);
+    }
+  };
+
+  /** Pressing both buttons on a number opens the squares around it once enough flags are down. */
+  const chord = (r: number, c: number) => {
+    const cell = board[r][c];
+    if (!cell.open || cell.near === 0) return;
+    const around = neighbors(board, r, c);
+    if (around.filter(([nr, nc]) => board[nr][nc].mark === 'flag').length !== cell.near) return;
+    const hidden = around.filter(([nr, nc]) => !board[nr][nc].open && board[nr][nc].mark !== 'flag');
+    if (hidden.length) open(hidden);
+  };
+
+  const cycleMark = (r: number, c: number) => {
+    if (over || board[r][c].open) return;
+    const order: Mark[] = marks ? ['none', 'flag', 'question'] : ['none', 'flag'];
     setBoard((prev) =>
       prev.map((row, ri) =>
-        row.map((cell, ci) => (ri === r && ci === c ? { ...cell, flag: !cell.flag } : cell)),
+        ri !== r
+          ? row
+          : row.map((cell, ci) =>
+              ci !== c ? cell : { ...cell, mark: order[(order.indexOf(cell.mark) + 1) % order.length] },
+            ),
       ),
     );
   };
 
+  // Phones have no right button, so a long press places the flag instead.
+  const pointerDown = (event: PointerEvent, r: number, c: number) => {
+    touch.current = event.pointerType === 'touch';
+    skipClick.current = false;
+    if (!touch.current) return;
+    window.clearTimeout(hold.current);
+    hold.current = window.setTimeout(() => {
+      skipClick.current = true;
+      cycleMark(r, c);
+    }, LONG_PRESS_MS);
+  };
+
+  const release = () => {
+    window.clearTimeout(hold.current);
+    setPressed(false);
+  };
+
   return (
-    <div className="mine-app" onClick={() => setMenu(null)}>
-      <div className="mine-menubar">
-        <MenuButton
-          label="Game"
-          open={menu === 'game'}
-          onToggle={() => setMenu(menu === 'game' ? null : 'game')}
-        >
-          <button onClick={() => reset()}>New</button>
-          <button onClick={() => reset('beginner')}>Beginner</button>
-          <button onClick={() => reset('intermediate')}>Intermediate</button>
-          <button onClick={() => reset('expert')}>Expert</button>
-        </MenuButton>
-        <MenuButton
-          label="Options"
-          open={menu === 'options'}
-          onToggle={() => setMenu(menu === 'options' ? null : 'options')}
-        >
-          <button onClick={() => reset('beginner')}>Beginner 9×9</button>
-          <button onClick={() => reset('intermediate')}>Intermediate 16×16</button>
-          <button onClick={() => reset('expert')}>Expert 16×30</button>
-        </MenuButton>
-        <MenuButton
-          label="Help"
-          open={menu === 'help'}
-          onToggle={() => setMenu(menu === 'help' ? null : 'help')}
-        >
-          <button
-            onClick={() => {
-              setHelp(true);
-              setMenu(null);
-            }}
+    <div className="mine-app" style={{ '--u': large ? '2px' : '1px' } as CSSProperties}>
+      <GameMenuBar
+        menus={[
+          {
+            label: 'Game',
+            items: [
+              { label: 'New', shortcut: 'F2', onSelect: () => reset() },
+              { separator: true },
+              ...LEVEL_IDS.map((id) => ({
+                label: LEVELS[id].label,
+                checked: level === id,
+                onSelect: () => reset(id),
+              })),
+              { separator: true },
+              { label: 'Marks (?)', checked: marks, onSelect: () => setMarks(!marks) },
+              { label: 'Large squares', checked: large, onSelect: () => setLarge(!large) },
+              { separator: true },
+              { label: 'Best Times...', onSelect: () => setDialog('best') },
+              ...(onExit ? [{ separator: true as const }, { label: 'Exit', onSelect: onExit }] : []),
+            ],
+          },
+          { label: 'Help', items: [{ label: 'How to play', onSelect: () => setDialog('help') }] },
+        ]}
+      />
+      <div className="mine-scroll">
+        <div className="mine-panel">
+          <div className="mine-status">
+            <Led value={LEVELS[level].mines - flags} label="Mines left" />
+            <button className="mine-face" onClick={() => reset()} aria-label="New game" type="button">
+              <FaceSprite face={face} />
+            </button>
+            <Led value={seconds} label="Seconds" />
+          </div>
+          <div
+            className={`mine-grid${over ? ' over' : ''}`}
+            style={{ gridTemplateColumns: `repeat(${LEVELS[level].cols}, calc(var(--u) * 16))` }}
+            onContextMenu={(event) => event.preventDefault()}
+            onPointerDown={(event) => setPressed(event.button === 0 && !over)}
+            onPointerUp={release}
+            onPointerLeave={release}
+            onPointerCancel={release}
           >
-            How to play
-          </button>
-        </MenuButton>
-      </div>
-      <div className="mine-panel">
-        <div className="mine-status">
-          <Led value={spec.mines - flags} />
-          <button
-            className="mine-face"
-            onClick={() => reset()}
-            aria-label="New game"
-            type="button"
-          >
-            <Smiley face={face} />
-          </button>
-          <Led value={seconds} />
-        </div>
-        <div
-          className={`mine-grid${level === 'expert' ? ' expert' : ''}`}
-          style={{ gridTemplateColumns: `repeat(${spec.cols}, ${level === 'expert' ? 16 : 16}px)` }}
-          onContextMenu={(event) => event.preventDefault()}
-          onPointerDown={() => setPressed(true)}
-          onPointerUp={() => setPressed(false)}
-          onPointerLeave={() => setPressed(false)}
-        >
-          {board.map((row, r) =>
-            row.map((cell, c) => {
-              const exploded = boom === `${r}-${c}`;
-              return (
+            {board.map((row, r) =>
+              row.map((cell, c) => (
                 <button
+                  type="button"
                   key={`${r}-${c}`}
-                  className={`mine-cell${cell.open ? ' open' : ''}${exploded ? ' boom' : ''}${
-                    cell.open && cell.near ? ` ${NUMBER_CLASS[cell.near]}` : ''
-                  }`}
-                  onClick={() => reveal(r, c)}
+                  className={cellClass(cell, status, boom === `${r}-${c}`)}
+                  onPointerDown={(event) => pointerDown(event, r, c)}
+                  onMouseDown={(event: MouseEvent) => {
+                    if (event.button === 1 || event.buttons === 3) {
+                      event.preventDefault();
+                      chord(r, c);
+                    }
+                  }}
+                  onClick={() => click(r, c)}
                   onContextMenu={(event) => {
                     event.preventDefault();
-                    flag(r, c);
+                    if (!touch.current) cycleMark(r, c);
                   }}
-                  aria-label={cell.open ? 'Revealed square' : cell.flag ? 'Flagged square' : 'Hidden square'}
+                  aria-label={cellLabel(cell, r, c)}
                 >
-                  {cell.open && cell.mine ? <MineIcon /> : null}
-                  {cell.open && !cell.mine && cell.near > 0 ? cell.near : null}
-                  {!cell.open && cell.flag ? <FlagIcon /> : null}
+                  <CellFace cell={cell} status={status} />
                 </button>
-              );
-            }),
-          )}
+              )),
+            )}
+          </div>
         </div>
       </div>
-      {help && (
-        <div className="mine-help" role="dialog" aria-label="Minesweeper help">
-          <p>Left-click a square to open it. Right-click to place or remove a flag. Clear every square that is not a mine.</p>
-          <button onClick={() => setHelp(false)}>OK</button>
-        </div>
+      {dialog === 'help' && (
+        <GameDialog title="Minesweeper" onOk={() => setDialog(null)}>
+          <p>Open every square that is not a mine. A number tells you how many mines touch that square.</p>
+          <p>Left-click opens a square. Right-click flags a mine. On a phone, press and hold to flag.</p>
+          <p>Once a number has all its flags, click it with both buttons to open the rest around it.</p>
+        </GameDialog>
+      )}
+      {dialog === 'best' && (
+        <GameDialog title="Fastest Mine Sweepers" onOk={() => setDialog(null)}>
+          <table className="mine-best">
+            <tbody>
+              {LEVEL_IDS.map((id) => (
+                <tr key={id}>
+                  <th scope="row">{LEVELS[id].label}:</th>
+                  <td>{best[id]} seconds</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </GameDialog>
       )}
     </div>
   );
 }
 
-function MenuButton({
-  label,
-  open,
-  onToggle,
-  children,
-}: {
-  label: string;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="mine-menu-item">
-      <button
-        className={open ? 'open' : ''}
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggle();
-        }}
-      >
-        {label}
-      </button>
-      {open && (
-        <div className="mine-dropdown" onClick={(event) => event.stopPropagation()}>
-          {children}
-        </div>
-      )}
-    </div>
-  );
+function cellClass(cell: Cell, status: Status, boom: boolean) {
+  const shown = cell.open || (status === 'lost' && cell.mine !== (cell.mark === 'flag'));
+  return `mine-cell${shown ? ' open' : ''}${cell.mark === 'flag' ? ' flagged' : ''}${boom ? ' boom' : ''}`;
 }
 
-function Led({ value }: { value: number }) {
-  return (
-    <div className="mine-led" aria-label={String(value)}>
-      {ledText(value)
-        .split('')
-        .map((digit, index) => (
-          <span key={`${digit}-${index}`}>{digit}</span>
-        ))}
-    </div>
-  );
+function cellLabel(cell: Cell, r: number, c: number) {
+  const place = `Row ${r + 1}, column ${c + 1}`;
+  if (cell.open) return `${place}, ${cell.mine ? 'mine' : cell.near || 'empty'}`;
+  return `${place}, ${cell.mark === 'none' ? 'hidden' : cell.mark}`;
 }
 
-function Smiley({ face }: { face: Face }) {
-  return (
-    <svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true">
-      <circle cx="13" cy="13" r="11" fill="#ffff00" stroke="#000" strokeWidth="1.2" />
-      {face === 'dead' ? (
-        <>
-          <path d="M7 8 L11 12 M11 8 L7 12" stroke="#000" strokeWidth="1.6" />
-          <path d="M15 8 L19 12 M19 8 L15 12" stroke="#000" strokeWidth="1.6" />
-          <path d="M8 19 Q13 15 18 19" fill="none" stroke="#000" strokeWidth="1.4" />
-        </>
-      ) : face === 'cool' ? (
-        <>
-          <rect x="5" y="9" width="7" height="4" rx="1" fill="#000" />
-          <rect x="14" y="9" width="7" height="4" rx="1" fill="#000" />
-          <path d="M12 11 H14" stroke="#000" strokeWidth="1.4" />
-          <path d="M8 17 Q13 21 18 17" fill="none" stroke="#000" strokeWidth="1.4" />
-        </>
-      ) : (
-        <>
-          <circle cx="9" cy="10" r="1.5" fill="#000" />
-          <circle cx="17" cy="10" r="1.5" fill="#000" />
-          {face === 'oh' ? (
-            <circle cx="13" cy="17" r="2.2" fill="none" stroke="#000" strokeWidth="1.3" />
-          ) : (
-            <path d="M8 16 Q13 20 18 16" fill="none" stroke="#000" strokeWidth="1.4" />
-          )}
-        </>
-      )}
-    </svg>
-  );
-}
-
-function FlagIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-      <path d="M4 2 V14" stroke="#000" strokeWidth="1.4" />
-      <path d="M5 2 H13 L10.5 5 L13 8 H5 Z" fill="#ff0000" stroke="#000" strokeWidth="0.6" />
-      <path d="M2 14 H8" stroke="#000" strokeWidth="1.4" />
-    </svg>
-  );
-}
-
-function MineIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-      <circle cx="8" cy="8" r="4.2" fill="#000" />
-      <path d="M8 1 V15 M1 8 H15 M3 3 L13 13 M13 3 L3 13" stroke="#000" strokeWidth="1.3" />
-      <circle cx="6.4" cy="6.4" r="1.1" fill="#fff" />
-    </svg>
-  );
+function CellFace({ cell, status }: { cell: Cell; status: Status }) {
+  if (cell.open) {
+    if (cell.mine) return <MineSprite />;
+    return cell.near ? <Digit value={cell.near} /> : null;
+  }
+  if (status === 'lost') {
+    if (cell.mark === 'flag') return cell.mine ? <FlagSprite /> : <WrongFlagSprite />;
+    if (cell.mine) return <MineSprite />;
+  }
+  if (cell.mark === 'flag') return <FlagSprite />;
+  if (cell.mark === 'question') return <QuestionSprite />;
+  return null;
 }
